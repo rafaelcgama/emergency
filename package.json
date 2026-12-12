@@ -14,6 +14,7 @@
     "test:live": "LIVE=1 node --test test/live.test.js",
     "card": "node scripts/build-card.js",
     "verify-log": "node src/log.js verify",
-    "deploy:cloudflare": "node scripts/deploy-cloudflare.js"
+    "deploy:cloudflare": "node scripts/deploy-cloudflare.js",
+    "setup": "git config core.hooksPath .githooks"
   }
 }
