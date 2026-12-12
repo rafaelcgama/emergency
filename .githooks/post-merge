@@ -1,0 +1,4 @@
+#!/bin/sh
+# After every git pull or merge: rebuild the card and its PDF from .env (both git-ignored).
+# Turned on once per copy of the repo with: npm run setup
+[ -f .env ] && npm run --silent card || true

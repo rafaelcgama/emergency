@@ -14,7 +14,8 @@ Nothing personal is in the code. Your details, your insurer and your host come f
 1. `cp .env.example .env` and fill it in: name, date of birth, blood type, allergy, insurer name, plan ID, phone numbers, emails, contact deadline in hours, family contacts, page address.
 2. Edit `data/local-numbers.json`: the local numbers your insurer gives per country (ISO country code -> list of numbers), and `tollFree` (false if calling them isn't free). Empty `"numbers": {}` if there are none.
 3. `npm start` and open http://localhost:3100 to check.
-4. Host it (below), put the address in `PAGE_URL`, regenerate the QR code for that address (`card/qr.svg`), then `npm run card` and print.
+4. Host it (below), put the address in `PAGE_URL`, regenerate the QR code for that address (`card/qr.svg`), then `npm run card` and print `card/emergency-card-a4.pdf`.
+5. Optional: `npm run setup` so every `git pull` rebuilds the card, and the GitHub secrets under "Automatic deploy" so every merge to `main` goes live by itself.
 
 ## The page
 
@@ -63,11 +64,11 @@ card/design/                 Source of the original design canvas
 - **Print at 100% ("Actual size", no scaling)**, cut along the outline, fold on the dashed line with the printed sides out.
 - Front: "Medical emergency" (EN/PT/ES), QR code, name, date of birth, blood type, allergy, insurer and Plan ID, main number and the deadline.
 - Back: what to say to the insurer, all insurer numbers and emails, the local numbers from `data/local-numbers.json`, family phone numbers, the page address.
-- Make the card and its PDF (git-ignored):
+- Make the card and its PDF, `card/card.html` and `card/emergency-card-a4.pdf` (both git-ignored, they have your details):
 
 ```sh
-npm run card
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=card/emergency-card-a4.pdf card/card.html 2>/dev/null
+npm run card     # the PDF needs Chrome, Edge or Chromium (or CHROME_PATH)
+npm run setup    # once: from then on, every git pull rebuilds both by itself
 ```
 
 The card has room for about 14 local numbers and 4 contacts. If the page address changes, the QR code and the card must be regenerated.
@@ -104,7 +105,7 @@ npm run deploy:cloudflare
 npx wrangler d1 execute emergency-logs --remote --file=worker/schema.sql
 ```
 
-Every update, by hand (or let GitHub do it, below):
+Every update by hand (not needed once the automatic deploy below is set up):
 
 ```sh
 npm test
@@ -139,7 +140,8 @@ What they check:
 - **Card:** has the plan ID, main number, deadline, medical info, family numbers, emails, page address, every local number, and the QR code.
 - **Country detection:** Cloudflare's country header, test overrides, fallback to English, browser language when there is no country, main countries map to a language we have.
 - **Server:** pages and APIs answer; page opens and taps are logged; unknown event types are ignored; the hash chain is intact and an edited or deleted line is detected.
-- **Live:** the page at `PAGE_URL` is up, has the plan ID, and detects country and language.
+- **Setup:** GitHub Actions tests every pull request and deploys only from `main` after the tests pass; every secret it uses is explained here; every Cloudflare config key is in `.env.example`; `npm run card` makes the PDF and the git hook rebuilds it; `.env`, `wrangler.jsonc`, the card and its PDF, and the logs are git-ignored.
+- **Live:** the page at `PAGE_URL` is up, has the plan ID, and detects country and language. Runs by itself after every deploy.
 
 ## Layout
 
@@ -157,14 +159,16 @@ src/env.js          .env loader
 server.js           Local server
 worker/             Cloudflare version (index.js) and log table (schema.sql)
 wrangler.template.jsonc  Cloudflare config template
-scripts/            build-card.js, deploy-cloudflare.js
+scripts/            build-card.js (card + PDF), deploy-cloudflare.js
 card/               Wallet card: template, QR code, design
+.github/workflows/  ci.yml: tests every pull request, deploys main to Cloudflare
+.githooks/          post-merge: rebuilds the card and PDF after git pull (turn on with npm run setup)
 test/               Tests
 ```
 
 ## Editing
 
-- Your details: `.env`. Restart the server (or redeploy) after a change.
+- Your details: `.env`. After a change: restart the server, `npm run card`, and update the `ENV_FILE` secret on GitHub (`gh secret set ENV_FILE < .env`) so the next deploy uses them.
 - Page text: `templates/page.html`. Translated texts have `data-t="key"` (`data-tph` for a placeholder); their translations are in `strings/say.json`. Messages that `public/app.js` shows (notes, copy confirmations, the local-number label) are there too, read with `tr('key')`. Every language must have the same keys and placeholders; `npm test` checks it.
 - Local insurer numbers by country: `data/local-numbers.json`. The page and the card both read it.
 - New country-to-language mapping: `src/geo.js`.
