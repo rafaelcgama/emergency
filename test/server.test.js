@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { ROOT } = require('./helpers');
 const { verify } = require('../src/log');
+const SAMPLE = require('../src/env').read(path.join(ROOT, '.env.example'));
 
 const PORT = 3900 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -14,7 +15,7 @@ const LOG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'emergency-logs-'));
 let srv;
 
 test.before(async () => {
-  srv = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), LOG_DIR }, stdio: 'ignore' });
+  srv = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, ...SAMPLE, PORT: String(PORT), LOG_DIR }, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(BASE + '/healthz')).ok) return; } catch {}
     await new Promise(r => setTimeout(r, 100));
@@ -29,7 +30,9 @@ test('page, script, styles and strings are served', async () => {
     assert.strictEqual(r.status, 200, p);
     assert.match(r.headers.get('content-type'), new RegExp(type), p);
   }
-  assert.ok((await (await fetch(BASE + '/')).text()).includes('8000025448'));
+  const page = await (await fetch(BASE + '/')).text();
+  assert.ok(page.includes(SAMPLE.PLAN_ID) && page.includes(SAMPLE.PATIENT_NAME));
+  assert.doesNotMatch(page, /\{\{[A-Z_]+\}\}/);
 });
 
 test('/api/geo and /api/countries', async () => {
@@ -41,7 +44,7 @@ test('/api/geo and /api/countries', async () => {
 
 test('page opens and taps are logged with an intact hash chain', async () => {
   await fetch(BASE + '/api/geo?country=BR');
-  const r = await fetch(BASE + '/api/event', { method: 'POST', body: JSON.stringify({ type: 'call_tap', detail: 'tel:+18552768864' }) });
+  const r = await fetch(BASE + '/api/event', { method: 'POST', body: JSON.stringify({ type: 'call_tap', detail: 'tel:+15550100001' }) });
   assert.strictEqual(r.status, 204);
   await fetch(BASE + '/api/event', { method: 'POST', body: JSON.stringify({ type: 'not_allowed' }) });
   await fetch(BASE + '/api/event', { method: 'POST', body: 'garbage' });

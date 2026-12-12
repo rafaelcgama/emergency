@@ -1,72 +1,112 @@
 // The page and the card must give a stranger the right numbers and IDs to reach the insurer.
+// Rendered with the sample details in .env.example, so the tests never need anyone's real data.
 const test = require('node:test');
 const assert = require('node:assert');
-const { read, digits } = require('./helpers');
+const path = require('path');
+const { ROOT, read, digits } = require('./helpers');
+const { read: readEnv } = require('../src/env');
+const config = require('../src/config');
+const render = require('../src/page');
 
-const html = read('public/index.html');
-const app = read('public/app.js');
-const card = read('card/card.html');
 const SAY = JSON.parse(read('strings/say.json'));
+const LOCAL = JSON.parse(read('data/local-numbers.json'));
+const ENV = readEnv(path.join(ROOT, '.env.example'));
+const cfg = config.fromEnv(ENV, LOCAL);
+const html = render.page(read('templates/page.html'), cfg, SAY);
+const card = render.card(read('card/card.template.html'), cfg, SAY);
+const app = read('public/app.js');
 
-const PLAN = '8000025448';
-const MAIN = '+1 855 276 8864';
-const FAMILY = ['+55 (48) 98493-9385', '+55 (48) 98498-3887', '+1 (347) 504-3988', '+55 (12) 99623-3283'];
-const EMAILS = ['rhnotify@safetywing.com', 'rhpreapproval@safetywing.com', 'rhclaims@safetywing.com', 'remotehealthclaims@safetywing.com'];
+test('.env.example fills every placeholder', () => {
+  assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
+  assert.doesNotMatch(card, /\{\{[A-Z_]+\}\}/);
+  assert.ok(cfg.contacts.length >= 1 && cfg.emails.length >= 1 && cfg.backups.length >= 1);
+});
 
-test('page shows plan ID, main number, blood type and allergy', () => {
-  assert.ok(html.includes(PLAN));
-  assert.ok(html.includes(MAIN));
-  assert.ok(html.includes('A+'));
-  assert.match(html, /Aspirin/);
+test('page shows plan ID, main number, blood type, allergy and the deadline', () => {
+  for (const s of [ENV.PLAN_ID, ENV.INSURER_PHONE, ENV.BLOOD_TYPE, ENV.ALLERGY, ENV.PATIENT_NAME]) assert.ok(html.includes(s), s);
+  assert.ok(html.includes(`within ${ENV.NOTIFY_HOURS} hours`));
+  assert.ok(html.includes(`(${ENV.INSURER_NAME})`));
+  assert.match(html, new RegExp(`Plan ID ${ENV.PLAN_ID}`), 'email template has the plan ID');
+});
+
+test('page carries the browser config, safely escaped', () => {
+  const m = html.match(/<script id="cfg" type="application\/json">([\s\S]*?)<\/script>/);
+  const c = JSON.parse(m[1]);
+  assert.strictEqual(c.plan, ENV.PLAN_ID);
+  assert.deepStrictEqual(c.local.numbers, LOCAL.numbers);
+  const evil = render.page(read('templates/page.html'), config.fromEnv({ ...ENV, PATIENT_NAME: '</script><b>x' }, LOCAL), SAY);
+  assert.ok(!evil.includes('</script><b>x'));
 });
 
 test('every tel: link dials the number it shows', () => {
   const links = [...html.matchAll(/<a[^>]*href="tel:([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.ok(links.length >= 8, 'expected phone links');
+  assert.strictEqual(links.length, 1 + cfg.backups.length + cfg.contacts.length);
   for (const [, href, text] of links) {
     assert.strictEqual(digits(href), digits(text.replace(/<[^>]+>/g, '')), `tel:${href} shows "${text}"`);
   }
 });
 
-test('family contacts are on the page with working links', () => {
-  for (const n of FAMILY) {
-    assert.ok(html.includes(n), n);
-    assert.ok(html.includes(`tel:${digits(n)}`), `tel link for ${n}`);
+test('family contacts are on the page with working links and translated relations', () => {
+  for (const c of cfg.contacts) {
+    assert.ok(html.includes(c.phone), c.phone);
+    assert.ok(html.includes(`tel:${digits(c.phone)}`), `tel link for ${c.phone}`);
+    assert.ok(html.includes(`mailto:${c.email}`), c.email);
+    assert.ok(html.includes(`data-t="${c.relation}"`), c.relation);
   }
 });
 
-test('page lists all four insurer email addresses and the copy button copies them', () => {
-  for (const e of EMAILS) {
-    assert.ok(html.includes(e), e);
-    assert.ok(app.includes(e), `copy button: ${e}`);
-  }
-  assert.match(html, /Plan ID 8000025448/, 'email template has the plan ID');
+test('page lists all insurer email addresses; app.js has no personal data', () => {
+  for (const e of cfg.emails) assert.ok(html.includes(`<code>${e}</code>`), e);
+  assert.doesNotMatch(app, /@\w+\.(com|org|net)|\+\d{2}/, 'app.js must get emails and numbers from the config');
 });
 
-test('every language has every text the page uses', () => {
-  const keys = [...new Set([...html.matchAll(/data-t="([^"]+)"/g)].map(m => m[1]))];
-  assert.ok(keys.length > 20);
+test('every language has every text the page and app.js use, with the same placeholders', () => {
+  const used = new Set([
+    ...[...html.matchAll(/data-t(?:ph)?="([^"]+)"/g)].map(m => m[1]),   // page elements
+    ...[...app.matchAll(/\btr\('(\w+)'/g)].map(m => m[1]),              // texts app.js shows
+    ...[...app.matchAll(/key: '(\w+)'/g)].map(m => m[1]),                // notes under the country list
+    ...[...app.matchAll(/copy\(this, [^;]*?'(\w+)'\)/g)].map(m => m[1]),  // copy confirmations
+    'copyfail', 'title', 'localnum', 'localnumpaid'
+  ]);
+  const en = SAY.en;
+  for (const k of used) assert.ok(en[k] && en[k].trim(), `strings/say.json has no English text for "${k}"`);
   assert.strictEqual(Object.keys(SAY).length, 33);
+  const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(' ');
   for (const [lang, t] of Object.entries(SAY)) {
-    for (const k of keys) assert.ok(t[k] && t[k].trim(), `${lang} is missing "${k}"`);
-    assert.ok(t.why.includes('72'), `${lang}: 72-hour rule`);
+    assert.deepStrictEqual(Object.keys(t).sort(), Object.keys(en).sort(), `${lang} has the same keys as English`);
+    for (const k of Object.keys(en)) {
+      assert.ok(t[k] && t[k].trim(), `${lang} is missing "${k}"`);
+      assert.strictEqual(ph(t[k]), ph(en[k]), `${lang} "${k}" keeps the placeholders ${ph(en[k])}`);
+    }
+    assert.ok(t.why.includes('{hours}'), `${lang}: contact deadline`);
+    assert.ok(t.intro.includes('{insurer}'), `${lang}: insurer name`);
+    assert.ok(!('allergyv' in t), `${lang}: allergy belongs in .env`);
   }
 });
 
-test('local SafetyWing numbers on the page are also on the card', () => {
-  const block = app.slice(app.indexOf('var LOCAL = {'), app.indexOf('};', app.indexOf('var LOCAL = {')));
-  const nums = [...block.matchAll(/'(\+[^']+)'/g)].map(m => digits(m[1]));
-  assert.strictEqual(nums.length, 14);
-  const cardDigits = digits(card.replace(/<[^>]+>/g, ' ')).split('+').map(x => '+' + x);
-  for (const n of nums) assert.ok(card.replace(/\s/g, '').includes(n) || cardDigits.some(c => c.startsWith(n)), `card is missing ${n}`);
+test('app.js has no English text of its own (it all comes from strings/say.json)', () => {
+  const code = app.replace(/\/\/.*$/gm, '');
+  for (const s of ['Message copied', 'Addresses copied', 'Copy failed', 'Test mode', 'IP address', 'Choose your country', 'Google Translate', 'translation for', 'Plan ID']) {
+    assert.ok(!code.includes(s), `app.js still says "${s}"`);
+  }
+});
+
+test('local numbers file: valid countries and numbers, and whether they are free', () => {
+  assert.strictEqual(typeof LOCAL.tollFree, 'boolean');
+  for (const [cc, nums] of Object.entries(LOCAL.numbers)) {
+    assert.match(cc, /^[A-Z]{2}$/);
+    assert.ok(nums.length && nums.every(n => /^\+[\d ()]+$/.test(n)), cc);
+  }
 });
 
 test('card has the essentials for use without internet', () => {
   const text = card.replace(/<[^>]+>/g, ' ');
-  for (const s of [PLAN, MAIN, '72', 'A+', 'ASPIRIN', 'RAFAEL GAMA', '6 JUL 1984', 'emergency.rafaelcgama.workers.dev']) {
+  for (const s of [ENV.PLAN_ID, ENV.INSURER_PHONE, ENV.NOTIFY_HOURS, ENV.BLOOD_TYPE, ENV.ALLERGY.toUpperCase(), ENV.PATIENT_NAME.toUpperCase(), cfg.dobShort.toUpperCase(), 'emergency.example.com']) {
     assert.ok(text.includes(s), `card is missing "${s}"`);
   }
-  for (const n of FAMILY) assert.ok(digits(text).includes(digits(n).slice(1)), `card is missing family number ${n}`);
-  for (const e of EMAILS) assert.ok(text.includes(e), `card is missing ${e}`);
+  for (const c of cfg.contacts) assert.ok(digits(text).includes(digits(c.phone).slice(1)), `card is missing ${c.phone}`);
+  for (const e of cfg.emails) assert.ok(text.includes(e), `card is missing ${e}`);
+  const nums = Object.values(LOCAL.numbers).flat();
+  for (const n of nums) assert.ok(digits(text).includes(digits(n).slice(1)), `card is missing local number ${n}`);
   assert.ok(card.includes('src="qr.svg"'));
 });
