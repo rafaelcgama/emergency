@@ -56,7 +56,6 @@ card/design/                 Source of the design canvas (Front, Back, Print she
 - **Print at 100% ("Actual size", no scaling)**, cut along the outline, fold on the dashed line with the printed sides out.
 - Front: "Medical emergency" (EN/PT/ES), QR code, name, date of birth, blood type, allergy, insurer and Plan ID, main number and the 72-hour rule.
 - Back: what to say to the insurer, all SafetyWing numbers and emails, the 14 local numbers, family phone numbers, the page address.
-- Design canvas (editable): https://claude.ai/artifact/T2q1q9Rb8uysFuFiUKeU9N
 - After changing `card/card.html`, regenerate the PDF:
 
 ```sh
