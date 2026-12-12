@@ -51,3 +51,8 @@ test('files with personal data are git-ignored', () => {
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '-q', f], { cwd: ROOT }), `${f} is git-ignored`);
   }
 });
+
+test('no tracked file holds personal data from the old design files', () => {
+  const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  assert.ok(!tracked.some(f => f.startsWith('card/design/')), 'card/design/ was removed: the card is built from card/card.template.html');
+});
