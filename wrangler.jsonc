@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers config. Deploy: npx wrangler deploy
+  "name": "emergency",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "emergency-logs", "database_id": "62a94320-b33d-4e70-879e-b4b033140eb8" }
+  ]
+}

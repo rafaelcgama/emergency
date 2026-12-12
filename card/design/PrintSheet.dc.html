@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emergency card, print sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 794px; height: 1123px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14212b; font-family: Inter, system-ui, sans-serif; padding: 72px; display: flex; flex-direction: column; align-items: center; gap: 48px">
+
+  <div style="align-self: stretch; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 21px; line-height: 1.2; font-weight: 800">Emergency card: print sheet</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #3b4a56">Print at 100% (Actual size, no scaling). Each card is 85.6 × 54 mm, the size of a credit card. Cut along the solid outline, then fold on the dashed line with the printed sides out. Two copies.</p>
+  </div>
+
+  <div style="position: relative; width: 648px; height: 204px; display: flex; outline: 1px solid #8a959e">
+    <dc-import name="Main" hint-size="324px,204px"></dc-import>
+    <dc-import name="Back" hint-size="324px,204px"></dc-import>
+    <div style="position: absolute; left: 323px; top: -14px; bottom: -14px; width: 0; border-left: 1px dashed #8a959e"></div>
+  </div>
+
+  <div style="position: relative; width: 648px; height: 204px; display: flex; outline: 1px solid #8a959e">
+    <dc-import name="Main" hint-size="324px,204px"></dc-import>
+    <dc-import name="Back" hint-size="324px,204px"></dc-import>
+    <div style="position: absolute; left: 323px; top: -14px; bottom: -14px; width: 0; border-left: 1px dashed #8a959e"></div>
+  </div>
+
+  <p style="margin: 0; align-self: stretch; font-size: 12px; line-height: 1.5; color: #52616d">Dashed line = fold. The QR code opens emergency.rafaelcgama.workers.dev.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
