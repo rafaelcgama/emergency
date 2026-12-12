@@ -119,7 +119,13 @@ npm run test:live
 
 Set it up once, in the GitHub repository under Settings > Secrets and variables > Actions > New repository secret:
 
-- `CLOUDFLARE_API_TOKEN`: in the Cloudflare dashboard, My Profile > API Tokens > Create Token > "Edit Cloudflare Workers" template, add the permission Account > D1 > Edit, create it and paste it here.
+- `CLOUDFLARE_API_TOKEN`: in the Cloudflare dashboard, My Profile > API Tokens > Create Token > Create Custom Token, with these permissions:
+  - Account > Workers Scripts > Edit
+  - Account > D1 > Edit
+  - User > Memberships > Read
+  - User > User Details > Read
+
+  Under Account Resources choose Include > your account. No zone permission is needed for a `workers.dev` address. (The "Edit Cloudflare Workers" template asks for a zone and won't save without one.) Create it and paste it here.
 - `CLOUDFLARE_ACCOUNT_ID`: shown on the Workers & Pages overview page in the Cloudflare dashboard.
 - `ENV_FILE`: the whole content of your `.env`. Or from this folder: `gh secret set ENV_FILE < .env`.
 
