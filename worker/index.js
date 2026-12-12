@@ -1,6 +1,11 @@
 // Cloudflare Worker: same API as server.js. Static files (public/) are served by Cloudflare directly.
+// Personal details come from Worker secrets (uploaded from .env by scripts/deploy.js).
 import geo from '../src/geo.js';
+import config from '../src/config.js';
+import render from '../src/page.js';
 import SAY from '../strings/say.json';
+import LOCAL from '../data/local-numbers.json';
+import PAGE from '../templates/page.html';
 
 const EVENTS = new Set(['call_tap', 'email_tap', 'copy_email', 'copy_addresses', 'country_change', 'typed_search', 'english']);
 const json = o => new Response(JSON.stringify(o), {
@@ -44,6 +49,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
+    if (p === '/' || p === '/index.html') {
+      return new Response(render.page(PAGE, config.fromEnv(env, LOCAL), SAY), {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }
+      });
+    }
     if (p === '/strings/say.json') return json(SAY);
     if (p === '/api/countries') return json(geo.COUNTRY_LANG);
     if (p === '/api/geo') {

@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers config template (Cloudflare is one hosting option; server.js runs on any Node host).
+  // npm run deploy:cloudflare fills {{...}} from .env into wrangler.jsonc (git-ignored) and deploys.
+  "name": "{{CLOUDFLARE_WORKER_NAME}}",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "{{CLOUDFLARE_D1_NAME}}", "database_id": "{{CLOUDFLARE_D1_ID}}" }
+  ]
+}

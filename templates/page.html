@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency insurance instructions</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/style.css">
+<script id="cfg" type="application/json">{{CONFIG}}</script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+
+<!-- Country and language. Everything on the page follows it (texts in strings/say.json). -->
+<div class="pick tr">
+  <div class="langrow">
+    <label for="country" data-t="country">Country</label>
+    <select id="country"></select>
+    <button class="btn ghost" id="btn-en" type="button" hidden>English</button>
+  </div>
+  <p class="note" id="geonote"></p>
+  <form id="otherform">
+    <label for="otherin"><b data-t="other">Don't see your country or language? Type it here:</b></label>
+    <div class="otherrow">
+      <input id="otherin" type="text" maxlength="40" placeholder="e.g. Thailand or Thai" data-tph="otherph" dir="auto" autocomplete="off">
+      <button class="btn" type="submit" data-t="ok">OK</button>
+    </div>
+    <p class="note" data-t="otherhint">Type either one. If we have a translation, the page switches to it. If not, you get a Google Translate link.</p>
+  </form>
+  <p class="note" id="otherres" role="status" hidden></p>
+</div>
+
+<!-- PART 1: at the scene -->
+<section class="part p1 tr" aria-labelledby="p1-h">
+  <h2 id="p1-h"><span class="num">1</span><span><b data-t="p1h">Emergency</b><small data-t="p1s">For first responders</small></span></h2>
+  <p class="lead" data-t="intro">{{INTRO}}</p>
+  <p class="do" data-t="p1do">Treat first. At the hospital, show this page or the QR code on the card to the staff.</p>
+  <ul class="s-list">
+    <li><span class="k" data-t="name">Patient name</span><b class="v" dir="auto">{{NAME}}</b></li>
+    <li><span class="k" data-t="dob">Date of birth</span><b class="v dob">{{DOB}}</b></li>
+    <li><span class="k" data-t="blood">Blood type</span><b class="v" dir="ltr">{{BLOOD}}</b></li>
+    <li class="allergy"><span class="k" data-t="allergy">Allergy</span><b class="v" dir="auto">{{ALLERGY}}</b></li>
+  </ul>
+</section>
+
+<!-- PART 2: at the hospital -->
+<section class="part p2 tr" aria-labelledby="p2-h">
+  <h2 id="p2-h"><span class="num">2</span><span><b data-t="p2h">At the hospital</b><small data-t="p2s">For hospital staff</small></span></h2>
+  <p class="s-why" data-t="why">{{WHY}}</p>
+
+  <div class="step">
+    <h3><span class="sn">1</span><span data-t="s1">Call the insurer (24 hours a day)</span></h3>
+    <a class="call" href="{{PHONE_TEL}}"><b dir="ltr">{{PHONE}}</b></a>
+    <div class="s-local" id="local" hidden></div>
+    <p class="alt"><span data-t="alt">If it does not connect, try:</span> {{BACKUPS}}</p>
+    <p class="s-h" data-t="tell">Tell them:</p>
+    <ul class="s-list">
+      <li><span class="k" data-t="name">Patient name</span><b class="v" dir="auto">{{NAME}}</b></li>
+      <li><span class="k" data-t="dob">Date of birth</span><b class="v dob">{{DOB}}</b></li>
+      <li><span class="k" data-t="planid">Plan ID</span><b class="v" dir="ltr">{{PLAN}}</b></li>
+      <li><span class="k" data-t="hosp">Hospital name, address and phone</span></li>
+    </ul>
+    <p data-t="ask">Ask for a reference number.</p>
+  </div>
+
+  <div class="step mail">
+    <h3><span class="sn">2</span><span data-t="s2">Email the insurer</span></h3>
+    <p data-t="s2note">Send the message below, in English, to all these addresses and fill in the blanks. Some addresses may not deliver; that is fine.</p>
+    <ul dir="ltr">
+{{EMAILS}}
+    </ul>
+    <div class="row"><button class="btn" id="copyto" type="button" data-t="copyto">Copy addresses</button><span class="copied" aria-live="polite"></span></div>
+    <textarea id="msg" spellcheck="false" dir="ltr" aria-label="Email message">Subject: EMERGENCY NOTIFICATION - Plan ID {{PLAN}} - {{NAME}}
+
+To {{INSURER}}:
+
+This is a notice of a medical emergency for your insured member.
+
+Name: {{NAME}}
+Date of birth: {{DOB}}
+Plan ID: {{PLAN}}
+Date and time of emergency / admission: ______
+Country and city: ______
+Hospital name, address, phone: ______
+Treating doctor: ______
+Condition or reason for admission (if known): ______
+Sent by (name, relation, phone, email): ______
+
+Please confirm receipt of this notice, give me a reference number, and tell me whether direct payment to the hospital can be arranged.</textarea>
+    <div class="row"><button class="btn" id="copy" type="button" data-t="copymsg">Copy message</button><span class="copied" aria-live="polite"></span></div>
+  </div>
+
+  <div class="step fam">
+    <h3><span class="sn">3</span><span data-t="s3">Tell family or friends</span></h3>
+    <p data-t="s3note">Call or message any of them and tell them which hospital the patient is in.</p>
+    <ul>
+{{CONTACTS}}
+    </ul>
+  </div>
+
+  <p class="s-thanks" data-t="thanks">Thank you for helping.</p>
+</section>
+<p class="note tr" id="langnote" data-t="ainote" hidden>This translation was made with AI. The official version is in English.</p>
+</main>
+</body>
+</html>

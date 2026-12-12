@@ -4,20 +4,13 @@
   var RTL = ['ar', 'he', 'fa', 'ur'];
   var SAY = {};
 
-  // ---- local SafetyWing numbers (from SafetyWing's list; not toll-free) ----
-  var LOCAL = {
-    BR: ['+55 11 3197 6670', '+55 21 2018 1218'], CL: ['+56 229 381 950'], CR: ['+506 4 001 5364'],
-    SV: ['+503 2 113 0454'], ES: ['+34 91 761 0904'], GT: ['+502 2 278 7023'], MX: ['+52 (55) 41 70 3647'],
-    PA: ['+507 833 9569'], PE: ['+511 700 8749', '+511 700 8751'], UY: ['+0004054015'],
-    VE: ['+58 212 720 1734', '+58 212 720 5172']
-  };
-  var LOCAL_LABEL = {
-    en: 'Local SafetyWing number in {c} (not toll-free):',
-    pt: 'Número local da SafetyWing ({c}, não é gratuito):',
-    es: 'Número local de SafetyWing en {c} (no es gratuito):'
-  };
+  // personal and insurer details, filled in by the server (see src/config.js)
+  var CFG = {};
+  try { CFG = JSON.parse($('#cfg').textContent); } catch (e) {}
+  var LOCAL = (CFG.local && CFG.local.numbers) || {}, TOLL_FREE = !(CFG.local && CFG.local.tollFree === false);
   var COUNTRY = '', CL = {}, COUNTRIES = [];
-  var NUM = '+1 855 276 8864', PLAN = '8000025448', PATIENT = 'Rafael Gama';
+  var NUM = CFG.phone || '', PLAN = CFG.plan || '', PATIENT = CFG.name || '', INSURER = CFG.insurer || '';
+  var CUR = 'en';   // language on screen
 
   function name(code) {
     try { return new Intl.DisplayNames([code], { type: 'language' }).of(code); } catch (e) { return code; }
@@ -30,9 +23,11 @@
   }
   function dob(code) {
     try {
-      return new Date(Date.UTC(1984, 6, 6)).toLocaleDateString(code + '-u-ca-gregory-nu-latn',
+      var d = CFG.dob.split('-');
+      var s = new Date(Date.UTC(+d[0], d[1] - 1, +d[2])).toLocaleDateString(code + '-u-ca-gregory-nu-latn',
         { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    } catch (e) { return '6 July 1984'; }
+      return s === 'Invalid Date' ? CFG.dobText || '' : s;
+    } catch (e) { return CFG.dobText || ''; }
   }
   function mk(tag, cls, text) {
     var e = document.createElement(tag);
@@ -40,16 +35,24 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  // every text on the page comes from strings/say.json: key -> text in the language on screen, {name} filled in
+  function tr(k, v) {
+    var t = (SAY[CUR] && SAY[CUR][k]) || (SAY.en && SAY.en[k]) || '';
+    return t.replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; });
+  }
+  // country name in a language, from the browser
+  var RN = {};
+  function region(cc, lang) {
+    try { RN[lang] = RN[lang] || new Intl.DisplayNames([lang], { type: 'region' }); return RN[lang].of(cc) || cc; } catch (e) { return cc; }
+  }
 
-  // local SafetyWing number for the country, under the main number (part 2, step 1)
-  function locals(code) {
+  // local insurer number for the country, under the main number (part 2, step 1)
+  function locals() {
     var box = $('#local'), nums = LOCAL[COUNTRY];
     box.textContent = '';
     box.hidden = !nums;
     if (!nums) return;
-    var lab = LOCAL_LABEL[code] ? code : 'en', cn = COUNTRY;
-    try { cn = new Intl.DisplayNames([lab], { type: 'region' }).of(COUNTRY); } catch (e) {}
-    box.appendChild(mk('b', null, LOCAL_LABEL[lab].replace('{c}', cn)));
+    box.appendChild(mk('b', null, tr(TOLL_FREE ? 'localnum' : 'localnumpaid', { country: region(COUNTRY, CUR) })));
     nums.forEach(function (n) {
       var x = mk(/^\+0/.test(n) ? 'span' : 'a', null, n);
       if (x.tagName === 'A') x.href = 'tel:' + n.replace(/[^+\d]/g, '');
@@ -62,9 +65,9 @@
   function plain() {
     var t = SAY.en;
     return [t.p1h + ': ' + t.p1s, t.intro, t.p1do,
-      '- ' + t.name + ': ' + PATIENT, '- ' + t.dob + ': ' + dob('en'), '- ' + t.blood + ': A+', '- ' + t.allergy + ': ' + t.allergyv, '',
+      '- ' + t.name + ': ' + PATIENT, '- ' + t.dob + ': ' + dob('en'), '- ' + t.blood + ': ' + (CFG.blood || ''), '- ' + t.allergy + ': ' + (CFG.allergy || ''), '',
       t.p2h + ': ' + t.p2s, t.why, '',
-      '1. ' + t.s1 + ': ' + NUM, t.tell, '- ' + t.name + ': ' + PATIENT, '- ' + t.dob + ': ' + dob('en'), '- Plan ID: ' + PLAN, '- ' + t.hosp, t.ask, '',
+      '1. ' + t.s1 + ': ' + NUM, t.tell, '- ' + t.name + ': ' + PATIENT, '- ' + t.dob + ': ' + dob('en'), '- ' + t.planid + ': ' + PLAN, '- ' + t.hosp, t.ask, '',
       '2. ' + t.s2, t.s2note, '',
       '3. ' + t.s3, t.s3note].join('\n');
   }
@@ -72,34 +75,50 @@
   // every element with data-t gets the text of that key in the chosen language
   function show(code) {
     var c = SAY[code] ? code : 'en', t = SAY[c] || {}, en = SAY.en || {};
+    CUR = c;
     $$('[data-t]').forEach(function (el) {
       var k = el.getAttribute('data-t'), v = t[k] || en[k];
       if (v) el.textContent = v;
     });
+    $$('[data-tph]').forEach(function (el) {
+      var k = el.getAttribute('data-tph'), v = t[k] || en[k];
+      if (v) el.placeholder = v;
+    });
+    if (t.title || en.title) document.title = t.title || en.title;
     $$('.dob').forEach(function (el) { el.textContent = dob(c); });
     $$('.tr').forEach(function (el) { el.lang = c; el.dir = RTL.indexOf(c) !== -1 ? 'rtl' : 'ltr'; });
-    locals(c);
+    locals();
+    renderNote();
     var sel = $('#country');
+    fillCountries();   // names in the language on screen
     sel.value = COUNTRY && sel.querySelector('option[value="' + COUNTRY + '"]') ? COUNTRY : '';
     $('#btn-en').hidden = c === 'en';
     $('#langnote').hidden = c === 'en';
   }
 
-  // typed language name -> code, using the browser's own language names (English and native)
+  // typed language name -> code, using the browser's own language names: in English, in the language itself,
+  // and in every language of strings/say.json (first match wins, in that order)
   var NAMES = null;
   function names() {
     if (NAMES) return NAMES;
     NAMES = {};
-    var L = 'abcdefghijklmnopqrstuvwxyz';
-    var en;
+    var L = 'abcdefghijklmnopqrstuvwxyz', en, codes = [];
+    function add(n, c) { if (n && n !== c && !(norm(n) in NAMES)) NAMES[norm(n)] = c; }
     try { en = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (e) { return NAMES; }
     for (var i = 0; i < 26; i++) for (var j = 0; j < 26; j++) {
       var c = L[i] + L[j], n;
       try { n = en.of(c); } catch (e) { continue; }
       if (!n || n === c) continue;
-      NAMES[norm(n)] = c;
-      try { NAMES[norm(new Intl.DisplayNames([c], { type: 'language' }).of(c))] = c; } catch (e) {}
+      codes.push(c);
+      add(n, c);
     }
+    codes.forEach(function (c) { try { add(new Intl.DisplayNames([c], { type: 'language' }).of(c), c); } catch (e) {} });
+    Object.keys(SAY).forEach(function (l) {
+      if (l === 'en') return;
+      var d;
+      try { d = new Intl.DisplayNames([l], { type: 'language' }); } catch (e) { return; }
+      codes.forEach(function (c) { try { add(d.of(c), c); } catch (e) {} });
+    });
     return NAMES;
   }
   function resolve(text) {
@@ -113,7 +132,7 @@
     return vals.indexOf(t) !== -1 ? t : '';
   }
 
-  // all countries, from the browser's own region names
+  // every country (for typed names), from the browser's own region names
   function buildCountries() {
     var en;
     try { en = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return; }
@@ -125,50 +144,80 @@
       try { n = en.of(c); } catch (e) { continue; }
       if (n && n !== c) COUNTRIES.push({ c: c, n: n });
     }
-    COUNTRIES.sort(function (a, b) { return a.n.localeCompare(b.n); });
-    var sel = $('#country');
-    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose your country'; o0.hidden = true; sel.appendChild(o0);
-    var oe = document.createElement('option'); oe.value = '__en'; oe.textContent = 'English'; sel.appendChild(oe);
-    COUNTRIES.forEach(function (k) {
-      var lg = CL[k.c] && SAY[CL[k.c]] ? CL[k.c] : 'en';
-      var o = document.createElement('option');
-      o.value = k.c; o.textContent = k.n + ' \u00b7 ' + cap(name(lg), lg);
-      sel.appendChild(o);
-    });
   }
+  // the dropdown is short: the main country of each translated language (from the browser),
+  // the countries in data/local-numbers.json, and the visitor's own country if it is none of those
+  function shortList() {
+    var set = {};
+    Object.keys(SAY).forEach(function (l) {
+      if (l === 'en') return;   // "English" is already the first option
+      try { var r = new Intl.Locale(l).maximize().region; if (r) set[r] = 1; } catch (e) {}
+    });
+    Object.keys(LOCAL).forEach(function (c) { set[c] = 1; });
+    if (COUNTRY) set[COUNTRY] = 1;
+    return Object.keys(set);
+  }
+  // options in the language on screen: "Brasil · Português" (language in its own name)
+  function fillCountries() {
+    var sel = $('#country');
+    sel.textContent = '';
+    var o0 = mk('option', null, tr('choose')); o0.value = ''; o0.hidden = true; sel.appendChild(o0);
+    var oe = mk('option', null, 'English'); oe.value = '__en'; sel.appendChild(oe);
+    shortList().map(function (c) { return { c: c, n: region(c, CUR) }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, CUR); })
+      .forEach(function (k) {
+        var lg = CL[k.c] && SAY[CL[k.c]] ? CL[k.c] : 'en';
+        var o = mk('option', null, k.n + ' \u00b7 ' + cap(name(lg), lg));
+        o.value = k.c;
+        sel.appendChild(o);
+      });
+  }
+  // typed country name -> code: English names first, then the names in every language of strings/say.json
+  // and in the country's own language
   var CN = null;
   function cnames() {
     if (CN) return CN;
     CN = { usa: 'US', uk: 'GB', england: 'GB', 'united states of america': 'US' };
-    var langs = {};
+    function add(n, c) { if (n && n !== c && !(norm(n) in CN)) CN[norm(n)] = c; }
+    COUNTRIES.forEach(function (k) { add(k.n, k.c); });
+    var langs = Object.keys(SAY);
     COUNTRIES.forEach(function (k) {
-      CN[norm(k.n)] = k.c;
-      ['es', 'pt', CL[k.c]].forEach(function (l) {
-        if (!l) return;
-        try {
-          langs[l] = langs[l] || new Intl.DisplayNames([l], { type: 'region' });
-          var x = langs[l].of(k.c);
-          if (x && x !== k.c) CN[norm(x)] = k.c;
-        } catch (e) {}
-      });
+      langs.concat(CL[k.c] ? [CL[k.c]] : []).forEach(function (l) { add(region(k.c, l), k.c); });
     });
     return CN;
   }
-  function note(t) { var g = $('#geonote'); g.textContent = t; g.hidden = !t; }
+
+  // link to Google Translate with parts 1 and 2 in English, for a language we have no translation for
+  function gtLink(code) {
+    var a = mk('a', null, tr('gtlink'));
+    a.href = 'https://translate.google.com/?sl=en' + (code ? '&tl=' + encodeURIComponent(code) : '') +
+      '&op=translate&text=' + encodeURIComponent(plain());
+    a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+
+  // the note under the country list, kept as keys so it follows the language on screen
+  // parts: [{ key, country, language }]; gt: language code for a Google Translate link, or null
+  var NOTE = [], NOTE_GT = null;
+  function note(parts, gt) { NOTE = parts || []; NOTE_GT = gt == null ? null : gt; renderNote(); }
+  function renderNote() {
+    var g = $('#geonote');
+    g.textContent = NOTE.map(function (p) {
+      return tr(p.key, { country: p.country ? region(p.country, CUR) : '', language: p.language ? cap(name(p.language), p.language) : '' });
+    }).join(' ');
+    if (NOTE.length && NOTE_GT != null) { g.appendChild(document.createTextNode(' ')); g.appendChild(gtLink(NOTE_GT)); }
+    g.hidden = !NOTE.length;
+  }
 
   function other(text) {
     var res = $('#otherres');
     var cc = cnames()[norm(text)] || '';
     var code = cc ? (CL[cc] || 'en') : resolve(text);
     if (cc) COUNTRY = cc;
-    if (code && SAY[code]) { res.hidden = true; note(''); show(code); return; }
+    if (code && SAY[code]) { res.hidden = true; note([]); show(code); return; }
     show('en');
-    var url = 'https://translate.google.com/?sl=en' + (code ? '&tl=' + encodeURIComponent(code) : '') +
-      '&op=translate&text=' + encodeURIComponent(plain());
-    res.textContent = 'No built-in translation for "' + text.trim() + '". Showing English. ';
-    var a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Translate the instructions with Google Translate';
-    res.appendChild(a);
+    res.textContent = tr('nobuiltin', { text: text.trim() }) + ' ';
+    res.appendChild(gtLink(code));
     res.hidden = false;
   }
 
@@ -177,15 +226,21 @@
     fetch('/api/countries').then(function (r) { return r.json(); })
   ]).then(function (r) {
     SAY = r[0]; CL = r[1];
+    // insurer name and contact deadline into the texts
+    Object.keys(SAY).forEach(function (l) {
+      var t = SAY[l];
+      Object.keys(t).forEach(function (k) { t[k] = t[k].replace(/{insurer}/g, INSURER).replace(/{hours}/g, CFG.hours || ''); });
+    });
     buildCountries();
+    fillCountries();
     var sel = $('#country');
     sel.addEventListener('change', function () {
       $('#otherres').hidden = true;
       if (!sel.value) return;
-      if (sel.value === '__en') { note(''); show('en'); sel.value = '__en'; return; }
+      if (sel.value === '__en') { note([]); show('en'); sel.value = '__en'; return; }
       COUNTRY = sel.value;
       var c = CL[COUNTRY] || 'en';
-      note(SAY[c] ? '' : 'There is no translation for ' + cap(name(c), c) + ' yet, so the instructions are in English.');
+      note(SAY[c] ? [] : [{ key: 'notrans', language: c }], SAY[c] ? null : c);   // no translation: English and a Google Translate link
       show(SAY[c] ? c : 'en');
     });
     $('#btn-en').addEventListener('click', function () { $('#otherres').hidden = true; show('en'); });
@@ -193,13 +248,13 @@
     return fetch('/api/geo' + location.search).then(function (r) { return r.json(); });
   }).then(function (g) {
     COUNTRY = g.country || '';
-    var n = '';
-    if (g.source === 'ip' || g.source === 'host') n = 'Country and language chosen from your IP address location: ' + g.countryName + '.';
-    else if (g.source === 'query') n = 'Test mode: country set to ' + g.countryName + '.';
-    else n = 'Your location could not be detected. Language chosen from your browser settings. Choose your country above.';
-    if (!SAY[g.code]) n += ' There is no translation for ' + cap(name(g.code), g.code) + ' yet, so the instructions are in English.';
-    note(n);
-    show(SAY[g.code] ? g.code : 'en');   // IP language, or English if we have no translation for it
+    var code = g.code || 'en', has = !!SAY[code], parts = [];
+    if ((g.source === 'ip' || g.source === 'host') && g.country) parts.push({ key: 'geoip', country: g.country });
+    else if (g.source === 'query' && g.country) parts.push({ key: 'geotest', country: g.country });
+    else parts.push({ key: 'geonone' });
+    if (!has) parts.push({ key: 'notrans', language: code });
+    note(parts, has ? null : code);   // no translation: English and a Google Translate link
+    show(has ? code : 'en');   // IP language, or English if we have no translation for it
   }).catch(function () { show('en'); });
 
   // ---- activity log (see src/log.js) ----
@@ -220,17 +275,17 @@
 
   // ---- copy buttons ----
   var m = $('#msg');
-  function copy(btn, text, ok) {
+  function copy(btn, text, okKey) {
     var c = btn.parentNode.querySelector('.copied');
-    function done(r) { c.textContent = r ? ok : 'Copy failed. Select the text and copy it by hand.'; }
+    function done(r) { c.textContent = tr(r ? okKey : 'copyfail'); }
     function fb() {
       try { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); var r = document.execCommand('copy'); document.body.removeChild(ta); done(r); }
       catch (e) { done(false); }
     }
     try { navigator.clipboard.writeText(text).then(function () { done(true); }, fb); } catch (e) { fb(); }
   }
-  $('#copy').addEventListener('click', function () { copy(this, m.value, 'Message copied.'); });
+  $('#copy').addEventListener('click', function () { copy(this, m.value, 'copiedmsg'); });
   $('#copyto').addEventListener('click', function () {
-    copy(this, 'rhnotify@safetywing.com, rhpreapproval@safetywing.com, remotehealthclaims@safetywing.com, rhclaims@safetywing.com', 'Addresses copied.');
+    copy(this, (CFG.emails || []).join(', '), 'copiedto');
   });
 })();

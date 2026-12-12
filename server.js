@@ -4,11 +4,12 @@ const path = require('path');
 require('./src/env').load(path.join(__dirname, '.env'));
 const { COUNTRY_LANG, detect, clientIp } = require('./src/geo');
 const log = require('./src/log');
+const config = require('./src/config');
+const render = require('./src/page');
+const LOCAL = require('./data/local-numbers.json');
 
 const PORT = +process.env.PORT || 3000;
 const FILES = {
-  '/': ['public/index.html', 'text/html; charset=utf-8'],
-  '/index.html': ['public/index.html', 'text/html; charset=utf-8'],
   '/app.js': ['public/app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['public/style.css', 'text/css; charset=utf-8'],
   '/strings/say.json': ['strings/say.json', 'application/json; charset=utf-8'],
@@ -17,6 +18,12 @@ const FILES = {
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const tpl = fs.readFileSync(path.join(__dirname, 'templates/page.html'), 'utf8');
+      const say = JSON.parse(fs.readFileSync(path.join(__dirname, 'strings/say.json'), 'utf8'));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(render.page(tpl, config.fromEnv(process.env, LOCAL), say));
+    }
     const f = FILES[url.pathname];
     if (f) {
       res.writeHead(200, { 'content-type': f[1], 'cache-control': 'no-cache' });

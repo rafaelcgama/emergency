@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Emergency card, print sheet (A4)</title>
-<!-- Standalone copy of the card design (design/*.dc.html). Print at 100% on A4, or regenerate the PDF:
-     chrome --headless --no-pdf-header-footer --print-to-pdf=emergency-card-a4.pdf card.html -->
+<!-- Card template. npm run card fills it from .env into card/card.html (git-ignored); print that at 100% on A4,
+     or make the PDF: chrome --headless --no-pdf-header-footer --print-to-pdf=card/emergency-card-a4.pdf card/card.html -->
 <style>
 @font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
@@ -42,89 +42,68 @@ html,body{margin:0;background:#fff}
 
   <div style="flex: 1; display: flex; gap: 10px; padding: 8px 10px 6px; min-height: 0">
     <div style="width: 88px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
-      <img src="qr.svg" alt="QR code: emergency.rafaelcgama.workers.dev" style="width: 88px; height: 88px; display: block">
+      <img src="qr.svg" alt="QR code: {{URL}}" style="width: 88px; height: 88px; display: block">
       <div style="font-size: 7.5px; line-height: 1.15; font-weight: 800; color: #c62828; text-align: center; letter-spacing: 0.04em">SCAN FOR INSTRUCTIONS</div>
       <div style="font-size: 6.5px; line-height: 1.2; color: #3b4a56; text-align: center">in your language</div>
     </div>
 
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
-      <div style="font-size: 14px; line-height: 1.1; font-weight: 800">RAFAEL GAMA</div>
+      <div style="font-size: 14px; line-height: 1.1; font-weight: 800">{{NAME_UPPER}}</div>
       <div style="display: flex; gap: 12px">
         <div style="display: flex; flex-direction: column">
           <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">DATE OF BIRTH</span>
-          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">6 JUL 1984</span>
+          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">{{DOB_UPPER}}</span>
         </div>
         <div style="display: flex; flex-direction: column">
           <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">BLOOD TYPE</span>
-          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">A+</span>
+          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">{{BLOOD}}</span>
         </div>
       </div>
       <div style="border: 1.5px solid #c62828; border-radius: 4px; padding: 3px 5px; display: flex; flex-direction: column">
         <span style="font-size: 6.5px; line-height: 1.2; font-weight: 700; color: #c62828; letter-spacing: 0.06em">ALLERGY</span>
-        <span style="font-size: 9.5px; line-height: 1.2; font-weight: 800; color: #c62828">ASPIRIN (ACETYLSALICYLIC ACID, ASA)</span>
+        <span style="font-size: 9.5px; line-height: 1.2; font-weight: 800; color: #c62828">{{ALLERGY_UPPER}}</span>
       </div>
       <div style="display: flex; flex-direction: column">
         <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">HEALTH INSURANCE</span>
-        <span style="font-size: 8px; line-height: 1.25; font-weight: 700">SafetyWing Nomad Insurance</span>
-        <span style="font-size: 8px; line-height: 1.25; font-weight: 700">Plan ID 8000025448</span>
+        <span style="font-size: 10px; line-height: 1.25; font-weight: 700">{{PRODUCT}}</span>
+        <span style="font-size: 10px; line-height: 1.25; font-weight: 700">Plan ID {{PLAN}}</span>
       </div>
     </div>
   </div>
 
   <div style="background: #fdecea; border-top: 1px solid #c62828; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px">
-    <span style="font-size: 7px; line-height: 1.2; font-weight: 700; color: #14212b">Call the insurer within 72 h<br>24 hours a day</span>
-    <span style="font-size: 13px; line-height: 1.1; font-weight: 800; color: #c62828">+1 855 276 8864</span>
+    <span style="font-size: 7px; line-height: 1.2; font-weight: 700; color: #14212b">Call the insurer within {{HOURS}} h<br>24 hours a day</span>
+    <span style="font-size: 13px; line-height: 1.1; font-weight: 800; color: #c62828">{{PHONE}}</span>
   </div>
 </div></div>
   <div class="face"><div style="width: 324px; height: 204px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14212b; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; font-variant-numeric: tabular-nums">
 
-  <div style="background: #c62828; color: #ffffff; padding: 4px 8px; font-size: 8.5px; line-height: 1.2; font-weight: 800; letter-spacing: 0.04em">CALL MY INSURER (SAFETYWING) WITHIN 72 HOURS</div>
+  <div style="background: #c62828; color: #ffffff; padding: 4px 8px; font-size: 8.5px; line-height: 1.2; font-weight: 800; letter-spacing: 0.04em">CALL MY INSURER ({{INSURER_UPPER}}) WITHIN {{HOURS}} HOURS</div>
 
-  <div style="padding: 4px 8px 0; font-size: 6.5px; line-height: 1.25; font-weight: 600">Say: Plan ID <b style="font-weight: 800">8000025448</b> · Rafael Gama · born 6 Jul 1984 · hospital name, address and phone. Ask for a reference number.</div>
+  <div style="padding: 4px 8px 0; font-size: 6.5px; line-height: 1.25; font-weight: 600">Say: Plan ID <b style="font-weight: 800">{{PLAN}}</b> · {{NAME}} · born {{DOB}} · hospital name, address and phone. Ask for a reference number.</div>
 
   <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 7px; padding: 4px 8px 0">
 
     <div style="display: flex; flex-direction: column; gap: 1px; font-size: 6.5px; line-height: 1.2">
-      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">SAFETYWING 24 H</span>
-      <span style="font-size: 7.5px; font-weight: 800">+1 855 276 8864</span>
-      <span style="font-weight: 600">+1 214 276 6376</span>
-      <span style="font-weight: 600">+1 415 707 8606</span>
-      <span style="font-weight: 600">+1 844 531 0151 (Viber)</span>
+      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">{{INSURER_UPPER}} 24 H</span>
+      <span style="font-size: 7.5px; font-weight: 800">{{PHONE}}</span>
+{{BACKUPS}}
       <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em; margin-top: 4px">EMAIL ALL OF THESE</span>
-      <span style="font-size: 6px">rhnotify@safetywing.com</span>
-      <span style="font-size: 6px">rhpreapproval@safetywing.com</span>
-      <span style="font-size: 6px">rhclaims@safetywing.com</span>
-      <span style="font-size: 6px">remotehealthclaims@safetywing.com</span>
+{{EMAILS}}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 0; font-size: 6.5px; line-height: 1.2">
-      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">LOCAL (NOT TOLL-FREE)</span>
-      <span><b>BR</b> +55 11 3197 6670</span>
-      <span><b>BR</b> +55 21 2018 1218</span>
-      <span><b>ES</b> +34 91 761 0904</span>
-      <span><b>MX</b> +52 55 4170 3647</span>
-      <span><b>CL</b> +56 229 381 950</span>
-      <span><b>PE</b> +511 700 8749</span>
-      <span><b>PE</b> +511 700 8751</span>
-      <span><b>CR</b> +506 4 001 5364</span>
-      <span><b>SV</b> +503 2 113 0454</span>
-      <span><b>GT</b> +502 2 278 7023</span>
-      <span><b>PA</b> +507 833 9569</span>
-      <span><b>VE</b> +58 212 720 1734</span>
-      <span><b>VE</b> +58 212 720 5172</span>
-      <span><b>UY</b> +0004054015</span>
+      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">{{LOCAL_HEAD}}</span>
+{{LOCAL}}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 3px; font-size: 6.5px; line-height: 1.2">
       <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">FAMILY / FRIENDS</span>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Jose Gama (Father)</b><span>+55 48 98493-9385</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Angela Gama (Mother)</b><span>+55 48 98498-3887</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Mariana Gama (Sister)</b><span>+1 347 504-3988</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Arthur Ribeiro (Friend)</b><span>+55 12 99623-3283</span></div>
+{{CONTACTS}}
     </div>
   </div>
 
-  <div style="padding: 3px 8px 5px; font-size: 6px; line-height: 1.2; color: #3b4a56">Full instructions: <b style="color: #14212b">emergency.rafaelcgama.workers.dev</b></div>
+  <div style="padding: 3px 8px 5px; font-size: 6px; line-height: 1.2; color: #3b4a56">Full instructions: <b style="color: #14212b">{{URL}}</b></div>
 </div></div>
   <div class="fold"></div>
 </div>
@@ -141,93 +120,72 @@ html,body{margin:0;background:#fff}
 
   <div style="flex: 1; display: flex; gap: 10px; padding: 8px 10px 6px; min-height: 0">
     <div style="width: 88px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
-      <img src="qr.svg" alt="QR code: emergency.rafaelcgama.workers.dev" style="width: 88px; height: 88px; display: block">
+      <img src="qr.svg" alt="QR code: {{URL}}" style="width: 88px; height: 88px; display: block">
       <div style="font-size: 7.5px; line-height: 1.15; font-weight: 800; color: #c62828; text-align: center; letter-spacing: 0.04em">SCAN FOR INSTRUCTIONS</div>
       <div style="font-size: 6.5px; line-height: 1.2; color: #3b4a56; text-align: center">in your language</div>
     </div>
 
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
-      <div style="font-size: 14px; line-height: 1.1; font-weight: 800">RAFAEL GAMA</div>
+      <div style="font-size: 14px; line-height: 1.1; font-weight: 800">{{NAME_UPPER}}</div>
       <div style="display: flex; gap: 12px">
         <div style="display: flex; flex-direction: column">
           <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">DATE OF BIRTH</span>
-          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">6 JUL 1984</span>
+          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">{{DOB_UPPER}}</span>
         </div>
         <div style="display: flex; flex-direction: column">
           <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">BLOOD TYPE</span>
-          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">A+</span>
+          <span style="font-size: 10px; line-height: 1.2; font-weight: 700">{{BLOOD}}</span>
         </div>
       </div>
       <div style="border: 1.5px solid #c62828; border-radius: 4px; padding: 3px 5px; display: flex; flex-direction: column">
         <span style="font-size: 6.5px; line-height: 1.2; font-weight: 700; color: #c62828; letter-spacing: 0.06em">ALLERGY</span>
-        <span style="font-size: 9.5px; line-height: 1.2; font-weight: 800; color: #c62828">ASPIRIN (ACETYLSALICYLIC ACID, ASA)</span>
+        <span style="font-size: 9.5px; line-height: 1.2; font-weight: 800; color: #c62828">{{ALLERGY_UPPER}}</span>
       </div>
       <div style="display: flex; flex-direction: column">
         <span style="font-size: 6.5px; line-height: 1.2; font-weight: 600; color: #52616d; letter-spacing: 0.06em">HEALTH INSURANCE</span>
-        <span style="font-size: 8px; line-height: 1.25; font-weight: 700">SafetyWing Nomad Insurance</span>
-        <span style="font-size: 8px; line-height: 1.25; font-weight: 700">Plan ID 8000025448</span>
+        <span style="font-size: 10px; line-height: 1.25; font-weight: 700">{{PRODUCT}}</span>
+        <span style="font-size: 10px; line-height: 1.25; font-weight: 700">Plan ID {{PLAN}}</span>
       </div>
     </div>
   </div>
 
   <div style="background: #fdecea; border-top: 1px solid #c62828; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px">
-    <span style="font-size: 7px; line-height: 1.2; font-weight: 700; color: #14212b">Call the insurer within 72 h<br>24 hours a day</span>
-    <span style="font-size: 13px; line-height: 1.1; font-weight: 800; color: #c62828">+1 855 276 8864</span>
+    <span style="font-size: 7px; line-height: 1.2; font-weight: 700; color: #14212b">Call the insurer within {{HOURS}} h<br>24 hours a day</span>
+    <span style="font-size: 13px; line-height: 1.1; font-weight: 800; color: #c62828">{{PHONE}}</span>
   </div>
 </div></div>
   <div class="face"><div style="width: 324px; height: 204px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14212b; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; font-variant-numeric: tabular-nums">
 
-  <div style="background: #c62828; color: #ffffff; padding: 4px 8px; font-size: 8.5px; line-height: 1.2; font-weight: 800; letter-spacing: 0.04em">CALL MY INSURER (SAFETYWING) WITHIN 72 HOURS</div>
+  <div style="background: #c62828; color: #ffffff; padding: 4px 8px; font-size: 8.5px; line-height: 1.2; font-weight: 800; letter-spacing: 0.04em">CALL MY INSURER ({{INSURER_UPPER}}) WITHIN {{HOURS}} HOURS</div>
 
-  <div style="padding: 4px 8px 0; font-size: 6.5px; line-height: 1.25; font-weight: 600">Say: Plan ID <b style="font-weight: 800">8000025448</b> · Rafael Gama · born 6 Jul 1984 · hospital name, address and phone. Ask for a reference number.</div>
+  <div style="padding: 4px 8px 0; font-size: 6.5px; line-height: 1.25; font-weight: 600">Say: Plan ID <b style="font-weight: 800">{{PLAN}}</b> · {{NAME}} · born {{DOB}} · hospital name, address and phone. Ask for a reference number.</div>
 
   <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 7px; padding: 4px 8px 0">
 
     <div style="display: flex; flex-direction: column; gap: 1px; font-size: 6.5px; line-height: 1.2">
-      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">SAFETYWING 24 H</span>
-      <span style="font-size: 7.5px; font-weight: 800">+1 855 276 8864</span>
-      <span style="font-weight: 600">+1 214 276 6376</span>
-      <span style="font-weight: 600">+1 415 707 8606</span>
-      <span style="font-weight: 600">+1 844 531 0151 (Viber)</span>
+      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">{{INSURER_UPPER}} 24 H</span>
+      <span style="font-size: 7.5px; font-weight: 800">{{PHONE}}</span>
+{{BACKUPS}}
       <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em; margin-top: 4px">EMAIL ALL OF THESE</span>
-      <span style="font-size: 6px">rhnotify@safetywing.com</span>
-      <span style="font-size: 6px">rhpreapproval@safetywing.com</span>
-      <span style="font-size: 6px">rhclaims@safetywing.com</span>
-      <span style="font-size: 6px">remotehealthclaims@safetywing.com</span>
+{{EMAILS}}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 0; font-size: 6.5px; line-height: 1.2">
-      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">LOCAL (NOT TOLL-FREE)</span>
-      <span><b>BR</b> +55 11 3197 6670</span>
-      <span><b>BR</b> +55 21 2018 1218</span>
-      <span><b>ES</b> +34 91 761 0904</span>
-      <span><b>MX</b> +52 55 4170 3647</span>
-      <span><b>CL</b> +56 229 381 950</span>
-      <span><b>PE</b> +511 700 8749</span>
-      <span><b>PE</b> +511 700 8751</span>
-      <span><b>CR</b> +506 4 001 5364</span>
-      <span><b>SV</b> +503 2 113 0454</span>
-      <span><b>GT</b> +502 2 278 7023</span>
-      <span><b>PA</b> +507 833 9569</span>
-      <span><b>VE</b> +58 212 720 1734</span>
-      <span><b>VE</b> +58 212 720 5172</span>
-      <span><b>UY</b> +0004054015</span>
+      <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">{{LOCAL_HEAD}}</span>
+{{LOCAL}}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 3px; font-size: 6.5px; line-height: 1.2">
       <span style="font-weight: 800; color: #c62828; letter-spacing: 0.05em">FAMILY / FRIENDS</span>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Jose Gama (Father)</b><span>+55 48 98493-9385</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Angela Gama (Mother)</b><span>+55 48 98498-3887</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Mariana Gama (Sister)</b><span>+1 347 504-3988</span></div>
-      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">Arthur Ribeiro (Friend)</b><span>+55 12 99623-3283</span></div>
+{{CONTACTS}}
     </div>
   </div>
 
-  <div style="padding: 3px 8px 5px; font-size: 6px; line-height: 1.2; color: #3b4a56">Full instructions: <b style="color: #14212b">emergency.rafaelcgama.workers.dev</b></div>
+  <div style="padding: 3px 8px 5px; font-size: 6px; line-height: 1.2; color: #3b4a56">Full instructions: <b style="color: #14212b">{{URL}}</b></div>
 </div></div>
   <div class="fold"></div>
 </div>
-  <p class="foot">Dashed line = fold. The QR code opens emergency.rafaelcgama.workers.dev.</p>
+  <p class="foot">Dashed line = fold. The QR code opens {{URL}}.</p>
 </div>
 </body>
 </html>
