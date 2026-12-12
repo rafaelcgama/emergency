@@ -57,7 +57,6 @@ Limits: it records that the page was opened and what was tapped, not whether a c
 card/card.template.html      The card (A4 sheet, two copies); {{...}} are filled from .env
 card/card.html               npm run card writes it (git-ignored: it has your details)
 card/qr.svg, card/qr.png     QR code for PAGE_URL (error correction Q): regenerate it for your address
-card/design/                 Source of the original design canvas
 ```
 
 - Size: 85.6 × 54 mm (credit card), front and back side by side on one strip.
@@ -166,7 +165,7 @@ server.js           Local server
 worker/             Cloudflare version (index.js) and log table (schema.sql)
 wrangler.template.jsonc  Cloudflare config template
 scripts/            build-card.js (card + PDF), deploy-cloudflare.js
-card/               Wallet card: template, QR code, design
+card/               Wallet card: template, QR code, fonts
 .github/workflows/  ci.yml: tests every pull request, deploys main to Cloudflare
 .githooks/          post-merge: rebuilds the card and PDF after git pull (turn on with npm run setup)
 test/               Tests
