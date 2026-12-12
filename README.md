@@ -104,13 +104,25 @@ npm run deploy:cloudflare
 npx wrangler d1 execute emergency-logs --remote --file=worker/schema.sql
 ```
 
-Every update:
+Every update, by hand (or let GitHub do it, below):
 
 ```sh
 npm test
 npm run deploy:cloudflare
 npm run test:live
 ```
+
+#### Automatic deploy (GitHub Actions)
+
+`.github/workflows/ci.yml` runs the tests and a Cloudflare build check on every pull request. On every push to `main` (a merged pull request too), it runs them again, deploys, and checks the live page. Without the secrets below it only tests.
+
+Set it up once, in the GitHub repository under Settings > Secrets and variables > Actions > New repository secret:
+
+- `CLOUDFLARE_API_TOKEN`: in the Cloudflare dashboard, My Profile > API Tokens > Create Token > "Edit Cloudflare Workers" template, add the permission Account > D1 > Edit, create it and paste it here.
+- `CLOUDFLARE_ACCOUNT_ID`: shown on the Workers & Pages overview page in the Cloudflare dashboard.
+- `ENV_FILE`: the whole content of your `.env`. Or from this folder: `gh secret set ENV_FILE < .env`.
+
+When you change `.env`, update `ENV_FILE` too. The Actions tab also has a "Run workflow" button to deploy `main` by hand.
 
 Secrets stay on Cloudflare after you remove a key from `.env`; delete them with `npx wrangler secret delete <KEY>`.
 

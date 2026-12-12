@@ -1,0 +1,62 @@
+# Tests every pull request and every push to main. On main, it then deploys to Cloudflare
+# (only if the CLOUDFLARE_API_TOKEN secret is set) and checks the live page.
+# Setup: README, "Automatic deploy".
+name: Test and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:   # "Run workflow" button: test and deploy main by hand
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests (sample data from .env.example)
+        run: npm test
+      - name: Cloudflare build check (no deploy)
+        run: npm run deploy:cloudflare -- --dry-run
+        env:
+          CLOUDFLARE_WORKER_NAME: emergency-check
+          CLOUDFLARE_D1_NAME: check
+          CLOUDFLARE_D1_ID: 00000000-0000-0000-0000-000000000000
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: deploy-cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip when Cloudflare is not set up
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::No CLOUDFLARE_API_TOKEN secret, so nothing was deployed. See README, Automatic deploy."
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 20
+      - name: Write .env from the ENV_FILE secret
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          [ -n "$ENV_FILE" ] || { echo "::error::The ENV_FILE secret is empty. See README, Automatic deploy."; exit 1; }
+          umask 077 && printf '%s\n' "$ENV_FILE" > .env
+      - name: Deploy (page details are uploaded as Worker secrets)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run deploy:cloudflare
+      - name: Check the live page
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run test:live
