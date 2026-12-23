@@ -52,4 +52,15 @@ function client(cfg) {
   };
 }
 
-module.exports = { KEY, fromEnv, client };
+// Why PAGE_URL can't be used for the QR code, or '' if it looks right
+function pageUrlProblem(url) {
+  if (!url) return 'PAGE_URL is empty.';
+  let u;
+  try { u = new URL(url); } catch { return `PAGE_URL is not a web address: ${url}`; }
+  if (u.protocol !== 'https:') return `PAGE_URL must start with https:// but it is ${url}`;
+  if (/(^|\.)example\.(com|org|net)$|your-?name|jane-?doe|^emergency\.maria-silva\.|<|>/i.test(u.hostname)) return `PAGE_URL is still the example address: ${url}`;
+  if (!u.hostname.includes('.')) return `PAGE_URL is not a full web address: ${url}`;
+  return '';
+}
+
+module.exports = { KEY, fromEnv, client, pageUrlProblem };
