@@ -46,6 +46,17 @@ test('card PDF: npm run card makes it, and every git pull rebuilds it (npm run s
   assert.match(read('.githooks/post-merge'), /npm run --silent card/);
 });
 
+test('card: refuses a missing or example page address, so nobody prints a wrong QR code', () => {
+  const { pageUrlProblem } = require('../src/config');
+  const example = require('../src/env').parse(read('.env.example')).PAGE_URL;
+  const readmeUrls = readme.match(/https:\/\/[\w.-]+\.workers\.dev/g);
+  assert.ok(readmeUrls.length, 'the README shows an example address');
+  for (const bad of ['', example, ...readmeUrls, 'https://emergency.your-name.workers.dev', 'http://localhost:3100', 'my page']) {
+    assert.ok(pageUrlProblem(bad), `refused: ${bad || '(empty)'}`);
+  }
+  assert.strictEqual(pageUrlProblem('https://emergency.someone.workers.dev'), '');
+});
+
 test('files with personal data are git-ignored', () => {
   for (const f of ['.env', 'wrangler.jsonc', 'card/card.html', 'card/emergency-card-a4.pdf', 'logs/x.log']) {
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '-q', f], { cwd: ROOT }), `${f} is git-ignored`);
