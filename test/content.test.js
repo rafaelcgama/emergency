@@ -11,7 +11,7 @@ const render = require('../src/page');
 const SAY = JSON.parse(read('strings/say.json'));
 const LOCAL = JSON.parse(read('data/local-numbers.json'));
 const ENV = readEnv(path.join(ROOT, '.env.example'));
-const cfg = config.fromEnv(ENV, LOCAL);
+const cfg = config.fromEnv(ENV, LOCAL, read('data/insurer-email.txt'));
 const html = render.page(read('templates/page.html'), cfg, SAY);
 const card = render.card(read('card/card.template.html'), cfg, SAY);
 const app = read('public/app.js');
@@ -26,7 +26,37 @@ test('page shows plan ID, main number, blood type, allergy and the deadline', ()
   for (const s of [ENV.PLAN_ID, ENV.INSURER_PHONE, ENV.BLOOD_TYPE, ENV.ALLERGY, ENV.PATIENT_NAME]) assert.ok(html.includes(s), s);
   assert.ok(html.includes(`within ${ENV.NOTIFY_HOURS} hours`));
   assert.ok(html.includes(`(${ENV.INSURER_NAME})`));
-  assert.match(html, new RegExp(`Plan ID ${ENV.PLAN_ID}`), 'email template has the plan ID');
+});
+
+test('data/insurer-email.txt: has a subject and a message, says who the patient is, and every {{...}} is known', () => {
+  const { subject, body } = cfg.email;
+  assert.ok(subject && body, 'a "Subject:" line, then the message');
+  for (const k of ['PATIENT_NAME', 'PLAN_ID']) assert.ok((subject + body).includes(ENV[k]), `the email has the ${k}`);
+  assert.doesNotMatch(subject + body, /\{\{|\}\}/);
+});
+
+// With its own wording, so these pass whatever anyone writes in data/insurer-email.txt
+test('email to the insurer: notes stay out, each ______ is a box, and the button opens the whole email', () => {
+  const text = '# a note\nWritten for: Acme\nSubject: Help {{NAME}} & co\n\nTo {{INSURER}}, plan {{PLAN}}:\n\nCity and country: ______\nRoom: ____ Floor: ___ (if known)\n<b>Bye</b>\n';
+  const c = config.fromEnv({ ...ENV, INSURER_NAME: 'Acme' }, LOCAL, text);
+  assert.strictEqual(c.email.writtenFor, 'Acme');
+  assert.strictEqual(c.email.subject, `Help ${ENV.PATIENT_NAME} & co`);
+  assert.strictEqual(c.email.body, `To Acme, plan ${ENV.PLAN_ID}:\n\nCity and country: ______\nRoom: ____ Floor: ___ (if known)\n<b>Bye</b>`);
+
+  const page = render.page(read('templates/page.html'), c, SAY);
+  const shown = page.match(/<div class="body"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.strictEqual(shown.match(/<label>[^<]+(<small.*?<\/small>)?<textarea/g).length, 3, 'one box for each blank, with its label');
+  assert.ok(shown.includes('data-t="s2where"'), 'a label that strings/say.json has is shown in the reader\'s language too');
+  assert.ok(shown.includes('&lt;b&gt;Bye') && !shown.includes('<b>'), 'escaped');
+
+  const link = new URL(page.match(/id="send" href="([^"]+)"/)[1].replace(/&amp;/g, '&'));
+  assert.strictEqual(link.protocol + link.pathname, 'mailto:' + c.emails.join(','));
+  assert.strictEqual(link.searchParams.get('subject'), c.email.subject);
+  assert.strictEqual(link.searchParams.get('body'), c.email.body.replace(/\n/g, '\r\n'));
+});
+
+test('what is typed in the email is not logged', () => {
+  assert.match(app, /'email_tap', a\.getAttribute\('href'\)\.split\('\?'\)\[0\]\)/, 'the log gets the addresses only');
 });
 
 test('page carries the browser config, safely escaped', () => {
@@ -91,7 +121,8 @@ test('app.js has no English text of its own (it all comes from strings/say.json)
   }
 });
 
-test('local numbers file: valid countries and numbers, and whether they are free', () => {
+test('local numbers file: whose numbers they are, valid countries and numbers, and whether they are free', () => {
+  assert.ok(LOCAL.insurer);
   assert.strictEqual(typeof LOCAL.tollFree, 'boolean');
   for (const [cc, nums] of Object.entries(LOCAL.numbers)) {
     assert.match(cc, /^[A-Z]{2}$/);

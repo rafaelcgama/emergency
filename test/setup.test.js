@@ -57,6 +57,25 @@ test('card: refuses a missing or example page address, so nobody prints a wrong 
   assert.strictEqual(pageUrlProblem('https://emergency.someone.workers.dev'), '');
 });
 
+test('setup reminders: what is still an example or made for another insurer, without showing any value', () => {
+  const { reminders } = require('../src/setup');
+  const example = { INSURER_NAME: 'Acme', INSURER_PHONE: '+1 555', PATIENT_NAME: 'Jane Doe', PLAN_ID: '123' };
+  const email = { writtenFor: 'Acme' }, local = { insurer: 'Acme', numbers: { BR: ['+55 11'] } };
+  const say = env => reminders(env, example, email, local);
+
+  assert.deepStrictEqual(say({ INSURER_NAME: 'Acme Travel', INSURER_PHONE: '+1 555', PATIENT_NAME: 'Me', PLAN_ID: '9' }), [], 'nothing left to change');
+  assert.deepStrictEqual(say({}), [], 'no .env');
+
+  const copied = say(example);
+  assert.strictEqual(copied.length, 1);
+  assert.match(copied[0], /PATIENT_NAME, PLAN_ID/);
+  assert.doesNotMatch(copied[0], /INSURER_PHONE|Jane|123/, 'the insurer\'s phone is right for this insurer, and values stay out of the log');
+
+  const other = say({ INSURER_NAME: 'Other', INSURER_PHONE: '+1 555', PATIENT_NAME: 'Me', PLAN_ID: '9' }).join('\n');
+  for (const s of ['INSURER_PHONE', 'data/insurer-email.txt', 'data/local-numbers.json']) assert.ok(other.includes(s), s);
+  for (const f of ['server.js', 'scripts/deploy-cloudflare.js']) assert.match(read(f), /\bremind\(/, `${f} shows them`);
+});
+
 test('files with personal data are git-ignored', () => {
   for (const f of ['.env', 'wrangler.jsonc', 'card/card.html', 'card/emergency-card-a4.pdf', 'logs/x.log']) {
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '-q', f], { cwd: ROOT }), `${f} is git-ignored`);

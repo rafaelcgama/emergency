@@ -1,5 +1,6 @@
 {
-  "_about": "Local insurer numbers by country (ISO 3166 code). Shown under the main number when the visitor is in that country, and printed on the card. Set tollFree to false if calling them is not free. The label above them is in strings/say.json (localnum, localnumpaid).",
+  "_about": "Local insurer numbers by country (ISO 3166 code). Shown under the main number when the visitor is in that country, and printed on the card. Set tollFree to false if calling them is not free. The label above them is in strings/say.json (localnum, localnumpaid). Another insurer? Put its numbers here and its name in insurer; npm start reminds you while the names differ.",
+  "insurer": "SafetyWing",
   "tollFree": false,
   "numbers": {
     "BR": ["+55 11 3197 6670", "+55 21 2018 1218"],

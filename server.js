@@ -6,6 +6,7 @@ const { COUNTRY_LANG, detect, clientIp } = require('./src/geo');
 const log = require('./src/log');
 const config = require('./src/config');
 const render = require('./src/page');
+const { remind } = require('./src/setup');
 const LOCAL = require('./data/local-numbers.json');
 
 const PORT = +process.env.PORT || 3000;
@@ -21,8 +22,9 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const tpl = fs.readFileSync(path.join(__dirname, 'templates/page.html'), 'utf8');
       const say = JSON.parse(fs.readFileSync(path.join(__dirname, 'strings/say.json'), 'utf8'));
+      const email = fs.readFileSync(path.join(__dirname, 'data/insurer-email.txt'), 'utf8');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(render.page(tpl, config.fromEnv(process.env, LOCAL), say));
+      return res.end(render.page(tpl, config.fromEnv(process.env, LOCAL, email), say));
     }
     const f = FILES[url.pathname];
     if (f) {
@@ -55,4 +57,7 @@ http.createServer(async (req, res) => {
     console.error(e);
     res.writeHead(500); res.end('Server error');
   }
-}).listen(PORT, () => console.log('Open http://localhost:' + PORT));
+}).listen(PORT, () => {
+  console.log('Open http://localhost:' + PORT);
+  remind(process.env);
+});

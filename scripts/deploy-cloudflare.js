@@ -10,6 +10,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const env = { ...require('../src/env').read(path.join(ROOT, '.env')), ...process.env };
 const { KEY } = require('../src/config');
+const { remind } = require('../src/setup');
 
 const tpl = fs.readFileSync(path.join(ROOT, 'wrangler.template.jsonc'), 'utf8');
 const missing = [];
@@ -26,3 +27,4 @@ try {
 } finally {
   fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 }
+remind(env);

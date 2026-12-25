@@ -5,6 +5,7 @@ import config from '../src/config.js';
 import render from '../src/page.js';
 import SAY from '../strings/say.json';
 import LOCAL from '../data/local-numbers.json';
+import EMAIL from '../data/insurer-email.txt';
 import PAGE from '../templates/page.html';
 
 const EVENTS = new Set(['call_tap', 'email_tap', 'copy_email', 'copy_addresses', 'country_change', 'typed_search', 'english']);
@@ -50,7 +51,7 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     if (p === '/' || p === '/index.html') {
-      return new Response(render.page(PAGE, config.fromEnv(env, LOCAL), SAY), {
+      return new Response(render.page(PAGE, config.fromEnv(env, LOCAL, EMAIL), SAY), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }
       });
     }

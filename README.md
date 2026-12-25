@@ -7,7 +7,7 @@ Two pieces:
 1. **A wallet card** (`card/`) with the essentials printed on it and a QR code.
 2. **A web page** the QR code opens, in the reader's language, with everything needed to call and email the insurer and to reach your family.
 
-Nothing personal is in the code. Your details, your insurer and your host come from `.env`; local insurer numbers by country come from `data/local-numbers.json`. Anyone can reuse it with their own data.
+Nothing personal is in the code. Your details, your insurer and your host come from `.env`; the email to your insurer comes from `data/insurer-email.txt` and its local numbers by country from `data/local-numbers.json`. Anyone can reuse it with their own data and insurer; SafetyWing is the default.
 
 ## Set up for yourself
 
@@ -23,8 +23,11 @@ You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org) (th
 
 2. **Fill in your details.** Open `.env` and replace the examples with yours: name, date of birth, blood type, allergy, insurer name, plan ID, phone numbers, emails, contact deadline in hours, family contacts. Leave `PAGE_URL` and `CLOUDFLARE_D1_ID` for step 4.
 
-   Then edit `data/local-numbers.json`: the local numbers your insurer gives per country (ISO country code -> list of numbers), and `tollFree` (false if calling them isn't free). The numbers already there are SafetyWing's. Use `"numbers": {}` if your insurer has none.
-3. **Check it on your computer.** Run `npm start`, open http://localhost:3100 and read every detail. Press `Ctrl` + `C` to stop.
+   **Not with SafetyWing? Change these two files too:**
+
+   - `data/insurer-email.txt`: the email the page offers to send to your insurer. It was written for SafetyWing, and another insurer may ask for something else. You can change every word; the file explains how.
+   - `data/local-numbers.json`: the local numbers your insurer gives per country (ISO country code -> list of numbers), `tollFree` (false if calling them isn't free) and `insurer` (whose numbers they are). Use `"numbers": {}` if your insurer has none.
+3. **Check it on your computer.** Run `npm start`. It tells you what is still an example or still SafetyWing's. Open http://localhost:3100 and read every detail. Press `Ctrl` + `C` to stop.
 4. **Put it online** (see [Hosting](#hosting)). You get your own page address. Put it in `.env`, after `PAGE_URL=`.
 
    > **Use your own address, not an example.** On Cloudflare it ends in `.workers.dev`, and the middle part is the name *you* picked there. Someone who picked `maria-silva` gets `https://emergency.maria-silva.workers.dev`. Yours will be different.
@@ -94,7 +97,7 @@ Two parts, by who reads it and when:
 1. **Emergency, for first responders.** What to show: name, date of birth, blood type, allergy, and "show this page or the QR code at the hospital".
 2. **At the hospital, for hospital staff.** The contact deadline (`NOTIFY_HOURS`) in bold, then three steps:
    1. Call the insurer: the main number, the local number for the visitor's country (if there is one), backup numbers, what to tell them, ask for a reference number.
-   2. Email the insurer: every address in `INSURER_EMAILS`, a ready-made message in English, copy buttons.
+   2. Email the insurer: the email from `data/insurer-email.txt`, in English, with a box for each blank. A button opens it in the reader's email app, addressed to everyone in `INSURER_EMAILS`. If that doesn't work, two buttons copy the addresses and the message.
    3. Tell family or friends: the `CONTACT_<n>` entries, with phone and email.
 
 Language:
@@ -102,12 +105,12 @@ Language:
 - A **country** dropdown at the top defaults to the country of the visitor's IP address. The language follows the country (33 languages, `strings/say.json`). It is short on purpose: "English", the main country of each translated language, the countries in `data/local-numbers.json`, and the visitor's own country. Names are shown in the language on screen.
 - A box below it takes a **country or a language name**, in English, in the language itself or in any of the 33 languages (names come from the browser).
 - No translation for the country or language: the page stays in English and offers a Google Translate link with the instructions filled in.
-- Every text on the page is translated, the country picker and its messages included. The email to the insurer stays in English on purpose.
+- Every text on the page is translated, the country picker and its messages included. The email to the insurer stays in English on purpose; what to type in each box is also shown in the reader's language.
 - Translations are static files written by AI, not checked by native speakers. No translation service or API is used. When the page is not in English, a note in the reader's language says so and that the official version is English.
 
 ### Activity log (evidence)
 
-In case the contact deadline is ever disputed, the page records that it was used. Every page open and every tap on a phone number, email link, copy button or language change is logged with time, IP, country, language and device. Each entry holds the hash of the entry before it, so editing or deleting an old entry breaks the chain.
+In case the contact deadline is ever disputed, the page records that it was used. Every page open and every tap on a phone number, email link, copy button or language change is logged with time, IP, country, language and device. What is typed in the email is not logged. Each entry holds the hash of the entry before it, so editing or deleting an old entry breaks the chain.
 
 - Locally: `logs/events.jsonl` (git-ignored).
 - On Cloudflare: the D1 database named in `CLOUDFLARE_D1_NAME`.
@@ -216,22 +219,24 @@ npm run test:live # the page at PAGE_URL (adds a page_view to the online log)
 
 What they check:
 
-- **Content** (rendered with the sample data in `.env.example`): plan ID, main number, blood type, allergy and deadline are on the page; every phone link dials the number it shows; family contacts and insurer emails are there; no personal data in `app.js`; every language has every text the page uses, with the insurer and deadline as placeholders.
+- **Content** (rendered with the sample data in `.env.example`): plan ID, main number, blood type, allergy and deadline are on the page; every phone link dials the number it shows; family contacts and insurer emails are there; `data/insurer-email.txt` has a subject, the patient's name and the plan ID, every blank in it becomes a box, and the button opens the whole email; no personal data in `app.js`; every language has every text the page uses, with the insurer and deadline as placeholders.
 - **Card:** has the plan ID, main number, deadline, medical info, family numbers, emails, page address, every local number, and the QR code.
 - **Country detection:** Cloudflare's country header, test overrides, fallback to English, browser language when there is no country, main countries map to a language we have.
 - **Server:** pages and APIs answer; page opens and taps are logged; unknown event types are ignored; the hash chain is intact and an edited or deleted line is detected.
-- **Setup:** `npm run card` refuses an empty or example `PAGE_URL`; GitHub Actions tests every pull request and deploys only from `main` after the tests pass; every secret it uses is explained here; every Cloudflare config key is in `.env.example`; `npm run card` makes the PDF and the git hook rebuilds it; `.env`, `wrangler.jsonc`, the card and its PDF, and the logs are git-ignored.
+- **Setup:** the reminders of `npm start` name what is still an example or another insurer's, and never show a value; `npm run card` refuses an empty or example `PAGE_URL`; GitHub Actions tests every pull request and deploys only from `main` after the tests pass; every secret it uses is explained here; every Cloudflare config key is in `.env.example`; `npm run card` makes the PDF and the git hook rebuilds it; `.env`, `wrangler.jsonc`, the card and its PDF, and the logs are git-ignored.
 - **Live:** the page at `PAGE_URL` is up, has the plan ID, and detects country and language. Runs by itself after every deploy.
 
 ## Layout
 
 ```
 .env.example        Every personal, insurer and hosting setting (copy to .env)
+data/insurer-email.txt   The email to the insurer, written for SafetyWing: change it for yours
 data/local-numbers.json  Local insurer numbers by country, and whether they are free to call
 templates/page.html The page; {{...}} are filled from .env by src/page.js
-public/             app.js (country, language, local numbers), style.css
+public/             app.js (country, language, local numbers, email), style.css
 strings/say.json    Every text on the page in 33 languages ({insurer}, {hours}, {country} ... are filled in)
-src/config.js       .env -> page details
+src/config.js       .env and the email -> page details
+src/setup.js        What is still an example or another insurer's (shown by npm start and the deploy)
 src/page.js         Fills the page and card templates
 src/geo.js          IP -> country -> language
 src/log.js          Activity log + verify
@@ -250,5 +255,6 @@ test/               Tests
 
 - Your details: `.env`. After a change: restart the server, `npm run card`, and update the `ENV_FILE` secret on GitHub (`gh secret set ENV_FILE < .env`) so the next deploy uses them.
 - Page text: `templates/page.html`. Translated texts have `data-t="key"` (`data-tph` for a placeholder); their translations are in `strings/say.json`. Messages that `public/app.js` shows (notes, copy confirmations, the local-number label) are there too, read with `tr('key')`. Every language must have the same keys and placeholders; `npm test` checks it.
+- Email to the insurer: `data/insurer-email.txt`. Keep it in English. If you add a blank, put the text before it in `strings/say.json` too (in every language), and the page shows it in the reader's language.
 - Local insurer numbers by country: `data/local-numbers.json`. The page and the card both read it.
 - New country-to-language mapping: `src/geo.js`.

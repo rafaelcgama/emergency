@@ -265,7 +265,8 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href^="tel:"],a[href^="mailto:"]') : null;
-    if (a) ev(a.href.indexOf('tel:') === 0 ? 'call_tap' : 'email_tap', a.getAttribute('href'));
+    // for an email, only the addresses: what is typed in it is not sent to the server
+    if (a) ev(a.href.indexOf('tel:') === 0 ? 'call_tap' : 'email_tap', a.getAttribute('href').split('?')[0]);
   });
   $('#country').addEventListener('change', function () { ev('country_change', this.value); });
   $('#btn-en').addEventListener('click', function () { ev('english'); });
@@ -273,8 +274,20 @@
   $('#copy').addEventListener('click', function () { ev('copy_email'); });
   $('#copyto').addEventListener('click', function () { ev('copy_addresses'); });
 
+  // ---- email to the insurer (data/insurer-email.txt): the text typed in each box goes where its ______ is ----
+  function message() {
+    var boxes = $$('#email textarea'), i = 0;
+    return CFG.email.body.replace(/_{3,}/g, function (blank) { return boxes[i++].value.trim() || blank; });
+  }
+  $('#email').addEventListener('input', function (e) {   // a box grows with its text
+    e.target.style.height = 'auto';
+    e.target.style.height = e.target.scrollHeight + 2 + 'px';
+  });
+  $('#send').addEventListener('click', function () {
+    this.href = this.href.split('&body=')[0] + '&body=' + encodeURIComponent(message().replace(/\n/g, '\r\n'));
+  });
+
   // ---- copy buttons ----
-  var m = $('#msg');
   function copy(btn, text, okKey) {
     var c = btn.parentNode.querySelector('.copied');
     function done(r) { c.textContent = tr(r ? okKey : 'copyfail'); }
@@ -284,7 +297,9 @@
     }
     try { navigator.clipboard.writeText(text).then(function () { done(true); }, fb); } catch (e) { fb(); }
   }
-  $('#copy').addEventListener('click', function () { copy(this, m.value, 'copiedmsg'); });
+  $('#copy').addEventListener('click', function () {
+    copy(this, 'Subject: ' + CFG.email.subject + '\n\n' + message(), 'copiedmsg');
+  });
   $('#copyto').addEventListener('click', function () {
     copy(this, (CFG.emails || []).join(', '), 'copiedto');
   });

@@ -66,29 +66,30 @@
 
   <div class="step mail">
     <h3><span class="sn">2</span><span data-t="s2">Email the insurer</span></h3>
-    <p data-t="s2note">Send the message below, in English, to all these addresses and fill in the blanks. Some addresses may not deliver; that is fine.</p>
-    <ul dir="ltr">
+    <p data-t="s2note">This email is already written, in English. Fill in what you know and send it to all these addresses. Some addresses may not deliver; that is fine.</p>
+    <!-- The wording comes from data/insurer-email.txt -->
+    <div class="sheet" id="email">
+      <div class="head">
+        <span class="k" data-t="s2to">To</span>
+        <ul dir="ltr">
 {{EMAILS}}
-    </ul>
-    <div class="row"><button class="btn" id="copyto" type="button" data-t="copyto">Copy addresses</button><span class="copied" aria-live="polite"></span></div>
-    <textarea id="msg" spellcheck="false" dir="ltr" aria-label="Email message">Subject: EMERGENCY NOTIFICATION - Plan ID {{PLAN}} - {{NAME}}
-
-To {{INSURER}}:
-
-This is a notice of a medical emergency for your insured member.
-
-Name: {{NAME}}
-Date of birth: {{DOB}}
-Plan ID: {{PLAN}}
-Date and time of emergency / admission: ______
-Country and city: ______
-Hospital name, address, phone: ______
-Treating doctor: ______
-Condition or reason for admission (if known): ______
-Sent by (name, relation, phone, email): ______
-
-Please confirm receipt of this notice, give me a reference number, and tell me whether direct payment to the hospital can be arranged.</textarea>
-    <div class="row"><button class="btn" id="copy" type="button" data-t="copymsg">Copy message</button><span class="copied" aria-live="polite"></span></div>
+        </ul>
+      </div>
+      <div class="head">
+        <span class="k" data-t="s2subj">Subject</span>
+        <b lang="en" dir="ltr">{{EMAIL_SUBJECT}}</b>
+      </div>
+      <div class="body" lang="en" dir="ltr" spellcheck="false">
+{{EMAIL_BODY}}
+      </div>
+    </div>
+    <a class="btn" id="send" href="{{EMAIL_LINK}}" data-t="s2open">Open in email app</a>
+    <p class="note" data-t="s2alt">If it does not open, copy and paste it:</p>
+    <div class="row">
+      <button class="btn" id="copyto" type="button" data-t="copyto">Copy addresses</button>
+      <button class="btn" id="copy" type="button" data-t="copymsg">Copy message</button>
+      <span class="copied" aria-live="polite"></span>
+    </div>
   </div>
 
   <div class="step fam">
