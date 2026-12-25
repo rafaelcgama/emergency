@@ -16,8 +16,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '^22.19.0'   # wrangler needs 22.19 or newer
       - name: Tests (sample data from .env.example)
@@ -41,9 +41,9 @@ jobs:
       - name: Skip when Cloudflare is not set up
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::No CLOUDFLARE_API_TOKEN secret, so nothing was deployed. See README, Automatic deploy."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: env.CLOUDFLARE_API_TOKEN != ''
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: env.CLOUDFLARE_API_TOKEN != ''
         with:
           node-version: '^22.19.0'   # wrangler needs 22.19 or newer
