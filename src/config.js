@@ -1,6 +1,5 @@
-// Personal and insurer details come from environment variables (.env locally, secrets on Cloudflare).
-// See .env.example for every key. Local numbers by country come from data/local-numbers.json,
-// and the email to the insurer from data/insurer-email.txt.
+// Turns one person's details (see profiles/example/details.env for every key), the insurer's local numbers and the
+// email to the insurer (data/, or the person's own copy) into what the page and the card show. src/profile.js finds them.
 
 // Keys that belong to the page (the deploy script uploads only these).
 const KEY = /^(PATIENT_|BLOOD_TYPE$|ALLERGY$|INSURER_|INSURANCE_PRODUCT$|PLAN_ID$|NOTIFY_HOURS$|CONTACT_\d+$|PAGE_URL$)/;
@@ -74,7 +73,7 @@ function pageUrlProblem(url) {
   let u;
   try { u = new URL(url); } catch { return `PAGE_URL is not a web address: ${url}`; }
   if (u.protocol !== 'https:') return `PAGE_URL must start with https:// but it is ${url}`;
-  if (/(^|\.)example\.(com|org|net)$|your-?name|jane-?doe|^emergency\.maria-silva\.|<|>/i.test(u.hostname)) return `PAGE_URL is still the example address: ${url}`;
+  if (/(^|\.)example\.(com|org|net)$|your-?name|jane-?doe|^emergency-k7m2x-9qwat\.|<|>/i.test(u.hostname)) return `PAGE_URL is still the example address: ${url}`;
   if (!u.hostname.includes('.')) return `PAGE_URL is not a full web address: ${url}`;
   return '';
 }

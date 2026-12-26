@@ -81,8 +81,8 @@ function card(tpl, cfg, SAY) {
     BACKUPS: cfg.backups.map(b => span(esc(b.phone + (b.note ? ' (' + b.note + ')' : '')), 'font-weight: 600')).join('\n'),
     EMAILS: cfg.emails.map(e => span(esc(e), 'font-size: 6px')).join('\n'),
     LOCAL: local.join('\n'),
-    LOCAL_HEAD: cfg.local.tollFree ? 'LOCAL' : 'LOCAL (NOT TOLL-FREE)',
-    CONTACTS: cfg.contacts.map(c => `      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">${esc(c.name)}${c.relation ? ' (' + esc(rel(c.relation)) + ')' : ''}</b><span>${esc(flat(c.phone))}</span></div>`).join('\n')
+    LOCAL_HEAD: !local.length ? '' : cfg.local.tollFree ? 'LOCAL' : 'LOCAL (NOT TOLL-FREE)',
+    CONTACTS: cfg.contacts.slice(0, 4).map(c => `      <div style="display: flex; flex-direction: column"><b style="font-weight: 800">${esc(c.name)}${c.relation ? ' (' + esc(rel(c.relation)) + ')' : ''}</b><span>${esc(flat(c.phone))}</span></div>`).join('\n')
   });
 }
 

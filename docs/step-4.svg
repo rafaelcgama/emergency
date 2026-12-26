@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" width="640" height="190" role="img" aria-label="The card with its QR code, which opens Maria's page on a phone">
+  <rect x="1" y="1" width="638" height="188" rx="12" fill="#f2f4f7" stroke="#a3b0bb"/>
+  <g font-family="sans-serif" fill="#101828">
+    <rect x="30" y="26" width="250" height="138" rx="10" fill="#ffffff" stroke="#a3b0bb"/>
+    <path d="M30 52V36A10 10 0 0 1 40 26H270A10 10 0 0 1 280 36V52Z" fill="#c62828"/>
+    <text x="42" y="44" font-size="13" font-weight="bold" fill="#ffffff">MEDICAL EMERGENCY</text>
+    <g fill="#101828">
+      <path fill-rule="evenodd" d="M44 66h26v26h-26zM49 71h16v16h-16zM94 66h26v26h-26zM99 71h16v16h-16zM44 116h26v26h-26zM49 121h16v16h-16z"/>
+      <path d="M54 76h6v6h-6zM104 76h6v6h-6zM54 126h6v6h-6zM76 70h6v10h-6zM84 82h6v8h-6zM76 96h12v6h-12zM48 98h10v6h-10zM64 102h8v8h-8zM96 98h8v10h-8zM110 100h10v6h-10zM78 112h8v12h-8zM92 116h12v6h-12zM110 114h8v14h-8zM80 132h14v8h-14zM100 132h8v10h-8z"/>
+    </g>
+    <text x="136" y="82" font-size="15" font-weight="bold">MARIA SILVA</text>
+    <text x="136" y="104" font-size="13">20 Jun 1985</text>
+    <text x="136" y="124" font-size="13">Plan ID 0001234567</text>
+    <text x="155" y="180" font-size="13" text-anchor="middle" fill="#5d6b7a">The card you print</text>
+    <path d="M296 96H396M387 88L397 96L387 104" fill="none" stroke="#0b5cab" stroke-width="2"/>
+    <text x="346" y="84" font-size="13" text-anchor="middle" fill="#0b5cab">scan</text>
+    <rect x="430" y="16" width="100" height="150" rx="14" fill="#101828"/>
+    <rect x="436" y="24" width="88" height="134" rx="8" fill="#ffffff"/>
+    <text x="480" y="48" font-size="10" font-weight="bold" text-anchor="middle" fill="#c62828">EMERGENCY</text>
+    <text x="480" y="72" font-size="12" font-weight="bold" text-anchor="middle">Maria Silva</text>
+    <path d="M448 86H512M448 98H500M448 110H508M448 122H494" stroke="#a3b0bb" stroke-width="4"/>
+    <text x="480" y="180" font-size="13" text-anchor="middle" fill="#5d6b7a">Maria's page opens</text>
+  </g>
+</svg>

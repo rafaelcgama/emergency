@@ -4,7 +4,9 @@
 # check your policy or ask them, then change anything you like below.
 # When it fits your insurer, put their name after "Written for:". Until then, npm start reminds you.
 #
-# {{INSURER}}, {{NAME}}, {{DOB}} and {{PLAN}} are filled in from your .env file.
+# Every page uses this email. If one person needs another one, copy this file to their folder in profiles/ and change the copy.
+#
+# {{INSURER}}, {{NAME}}, {{DOB}} and {{PLAN}} are filled in from the person's details.env.
 # ______ becomes a box for whoever is helping you to fill in.
 # Lines that start with # are notes. They and "Written for:" are not part of the email.
 

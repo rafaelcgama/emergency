@@ -1,6 +1,7 @@
 {
   // Cloudflare Workers config template (Cloudflare is one hosting option; server.js runs on any Node host).
-  // npm run deploy:cloudflare fills {{...}} from .env into wrangler.jsonc (git-ignored) and deploys.
+  // npm run deploy:cloudflare maria fills {{...}} into wrangler.jsonc (git-ignored), with the settings in .env
+  // and the name of Maria's page, and deploys.
   "name": "{{CLOUDFLARE_WORKER_NAME}}",
   "main": "worker/index.js",
   "compatibility_date": "2025-06-01",

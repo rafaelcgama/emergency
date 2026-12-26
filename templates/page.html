@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emergency insurance instructions</title>
+<!-- Whoever has the address can open the page, so search engines and the sites it links to must not get it -->
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="/style.css">
 <script id="cfg" type="application/json">{{CONFIG}}</script>
 <script src="/app.js" defer></script>
@@ -12,22 +14,24 @@
 <body>
 <main>
 
-<!-- Country and language. Everything on the page follows it (texts in strings/say.json). -->
+<!-- Country and language: small, so that the two parts below stand out. Everything on the page follows it
+     (texts in strings/say.json). The list is invisible over the line, and #picked shows the choice (see style.css). -->
 <div class="pick tr">
   <div class="langrow">
-    <label for="country" data-t="country">Country</label>
-    <select id="country"></select>
-    <button class="btn ghost" id="btn-en" type="button" hidden>English</button>
+    <span class="now">
+      <select id="country"></select>
+      <label for="country" data-t="country">Country</label>
+      <span id="picked" aria-hidden="true"></span>
+    </span>
+    <button id="btn-en" type="button" hidden>English</button>
   </div>
   <p class="note" id="geonote"></p>
+  <label class="note" for="otherin" data-t="other">Don't see your country or language? Type it here:</label>
   <form id="otherform">
-    <label for="otherin"><b data-t="other">Don't see your country or language? Type it here:</b></label>
-    <div class="otherrow">
-      <input id="otherin" type="text" maxlength="40" placeholder="e.g. Thailand or Thai" data-tph="otherph" dir="auto" autocomplete="off">
-      <button class="btn" type="submit" data-t="ok">OK</button>
-    </div>
-    <p class="note" data-t="otherhint">Type either one. If we have a translation, the page switches to it. If not, you get a Google Translate link.</p>
+    <input id="otherin" type="text" maxlength="40" placeholder="e.g. Thailand or Thai" data-tph="otherph" dir="auto" autocomplete="off">
+    <button class="btn" type="submit" data-t="ok">OK</button>
   </form>
+  <p class="note" data-t="otherhint">Type either one. If we have a translation, the page switches to it. If not, you get a Google Translate link.</p>
   <p class="note" id="otherres" role="status" hidden></p>
 </div>
 
@@ -83,7 +87,7 @@
 {{EMAIL_BODY}}
       </div>
     </div>
-    <a class="btn" id="send" href="{{EMAIL_LINK}}" data-t="s2open">Open in email app</a>
+    <a class="btn" id="send" href="{{EMAIL_LINK}}" data-t="s2open">Send Email</a>
     <p class="note" data-t="s2alt">If it does not open, copy and paste it:</p>
     <div class="row">
       <button class="btn" id="copyto" type="button" data-t="copyto">Copy addresses</button>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="640" height="270" role="img" aria-label="Maria's page in the browser">
+  <rect x="1" y="1" width="638" height="268" rx="12" fill="#f2f4f7" stroke="#a3b0bb"/>
+  <path d="M1 40V13A12 12 0 0 1 13 1H627A12 12 0 0 1 639 13V40Z" fill="#e3e7ec"/>
+  <rect x="20" y="9" width="300" height="24" rx="12" fill="#ffffff"/>
+  <g font-family="sans-serif" fill="#101828">
+    <text x="34" y="26" font-size="13">localhost:3100</text>
+    <rect x="20" y="54" width="600" height="198" rx="12" fill="#ffffff" stroke="#e3e7ec"/>
+    <text x="36" y="80" font-size="15" font-weight="bold" fill="#c62828">EMERGENCY</text>
+    <text x="36" y="104" font-size="12" fill="#5d6b7a">Patient name</text>
+    <text x="36" y="121" font-size="15" font-weight="bold">Maria Silva</text>
+    <text x="36" y="142" font-size="12" fill="#5d6b7a">Date of birth</text>
+    <text x="36" y="159" font-size="15" font-weight="bold">20 June 1985</text>
+    <text x="36" y="184" font-size="12" fill="#5d6b7a">Tell family or friends</text>
+    <text x="36" y="201" font-size="15" font-weight="bold">José Silva (Father)</text>
+    <text x="36" y="221" font-size="14" fill="#0b5cab">+55 ...</text>
+    <text x="36" y="240" font-size="14" fill="#0b5cab">jose@example.com</text>
+  </g>
+</svg>

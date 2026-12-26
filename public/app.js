@@ -89,9 +89,8 @@
     $$('.tr').forEach(function (el) { el.lang = c; el.dir = RTL.indexOf(c) !== -1 ? 'rtl' : 'ltr'; });
     locals();
     renderNote();
-    var sel = $('#country');
     fillCountries();   // names in the language on screen
-    sel.value = COUNTRY && sel.querySelector('option[value="' + COUNTRY + '"]') ? COUNTRY : '';
+    pick(COUNTRY && $('#country').querySelector('option[value="' + COUNTRY + '"]') ? COUNTRY : '');
     $('#btn-en').hidden = c === 'en';
     $('#langnote').hidden = c === 'en';
   }
@@ -146,7 +145,7 @@
     }
   }
   // the dropdown is short: the main country of each translated language (from the browser),
-  // the countries in data/local-numbers.json, and the visitor's own country if it is none of those
+  // the countries with a local number, and the visitor's own country if it is none of those
   function shortList() {
     var set = {};
     Object.keys(SAY).forEach(function (l) {
@@ -171,6 +170,13 @@
         o.value = k.c;
         sel.appendChild(o);
       });
+  }
+  // chooses in the list, and shows the choice in the small line (the list itself is invisible, see style.css)
+  function pick(value) {
+    var sel = $('#country');
+    sel.value = value;
+    var o = sel.options[sel.selectedIndex];
+    $('#picked').textContent = o ? o.textContent : '';
   }
   // typed country name -> code: English names first, then the names in every language of strings/say.json
   // and in the country's own language
@@ -233,11 +239,12 @@
     });
     buildCountries();
     fillCountries();
+    pick('');
     var sel = $('#country');
     sel.addEventListener('change', function () {
       $('#otherres').hidden = true;
       if (!sel.value) return;
-      if (sel.value === '__en') { note([]); show('en'); sel.value = '__en'; return; }
+      if (sel.value === '__en') { note([]); show('en'); pick('__en'); return; }
       COUNTRY = sel.value;
       var c = CL[COUNTRY] || 'en';
       note(SAY[c] ? [] : [{ key: 'notrans', language: c }], SAY[c] ? null : c);   // no translation: English and a Google Translate link

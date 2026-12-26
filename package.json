@@ -1,7 +1,7 @@
 {
   "name": "emergency",
   "version": "1.0.0",
-  "description": "Emergency instructions page for a health insurance card (QR code target). Shows the visitor's language by IP. Personal and insurer details come from .env.",
+  "description": "Emergency instructions page for a health insurance card (QR code target). Shows the visitor's language by IP. Each person's details are in profiles/.",
   "private": true,
   "main": "server.js",
   "engines": {
@@ -15,6 +15,6 @@
     "card": "node scripts/build-card.js",
     "verify-log": "node src/log.js verify",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.js",
-    "setup": "git config core.hooksPath .githooks"
+    "delete": "node scripts/delete-person.js"
   }
 }
