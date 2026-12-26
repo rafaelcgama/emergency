@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" width="640" height="170" role="img" aria-label="Copy the folder example and name the copy maria">
+  <rect x="1" y="1" width="638" height="168" rx="12" fill="#ffffff" stroke="#a3b0bb"/>
+  <path d="M1 36V13A12 12 0 0 1 13 1H627A12 12 0 0 1 639 13V36Z" fill="#e3e7ec"/>
+  <text x="320" y="24" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#5d6b7a">profiles</text>
+  <g font-family="sans-serif" font-size="15" text-anchor="middle" fill="#101828">
+    <path d="M150 62h28l8 10h44v48h-80z" fill="#a3b0bb"/>
+    <text x="190" y="144">example</text>
+    <path d="M250 92H384M375 84L385 92L375 100" fill="none" stroke="#0b5cab" stroke-width="2"/>
+    <text x="317" y="80" font-size="13" fill="#0b5cab">copy and rename</text>
+    <path d="M410 62h28l8 10h44v48h-80z" fill="#0b5cab"/>
+    <text x="450" y="144" font-weight="bold">maria</text>
+  </g>
+</svg>

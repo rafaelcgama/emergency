@@ -6,8 +6,10 @@ const { COUNTRY_LANG, detect, clientIp } = require('./src/geo');
 const log = require('./src/log');
 const config = require('./src/config');
 const render = require('./src/page');
-const LOCAL = require('./data/local-numbers.json');
+const { remind } = require('./src/setup');
+const { open } = require('./src/profile');
 
+const WHO = open(process.argv[2]).name;   // npm start maria. Without a name: PROFILE in .env, or the details in .env itself
 const PORT = +process.env.PORT || 3000;
 const FILES = {
   '/app.js': ['public/app.js', 'text/javascript; charset=utf-8'],
@@ -21,8 +23,9 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const tpl = fs.readFileSync(path.join(__dirname, 'templates/page.html'), 'utf8');
       const say = JSON.parse(fs.readFileSync(path.join(__dirname, 'strings/say.json'), 'utf8'));
+      const p = open(WHO);   // read again each time: reload the page to see a change
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(render.page(tpl, config.fromEnv(process.env, LOCAL), say));
+      return res.end(render.page(tpl, config.fromEnv(p.env, p.local, p.email), say));
     }
     const f = FILES[url.pathname];
     if (f) {
@@ -55,4 +58,7 @@ http.createServer(async (req, res) => {
     console.error(e);
     res.writeHead(500); res.end('Server error');
   }
-}).listen(PORT, () => console.log('Open http://localhost:' + PORT));
+}).listen(PORT, () => {
+  console.log(`Open http://localhost:${PORT}` + (WHO && ` to see the page of ${WHO}`));
+  remind(open(WHO));
+});

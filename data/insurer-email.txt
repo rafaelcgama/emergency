@@ -1,0 +1,29 @@
+# The email to your insurer. The page shows it in "At the hospital", step 2.
+#
+# This text was written for SafetyWing. Another insurer may ask for something else:
+# check your policy or ask them, then change anything you like below.
+# When it fits your insurer, put their name after "Written for:". Until then, npm start reminds you.
+#
+# Every page uses this email. If one person needs another one, copy this file to their folder in profiles/ and change the copy.
+#
+# {{INSURER}}, {{NAME}}, {{DOB}} and {{PLAN}} are filled in from the person's details.env.
+# ______ becomes a box for whoever is helping you to fill in.
+# Lines that start with # are notes. They and "Written for:" are not part of the email.
+
+Written for: SafetyWing
+Subject: EMERGENCY NOTIFICATION - Plan ID {{PLAN}} - {{NAME}}
+
+To {{INSURER}}:
+
+This is a notice of a medical emergency for your insured member.
+
+Name: {{NAME}}
+Date of birth: {{DOB}}
+Plan ID: {{PLAN}}
+Date of emergency: ______
+City and country: ______
+Hospital name, address and phone: ______
+Condition or reason for admission (if known): ______
+Sent by (name, phone): ______
+
+Please confirm receipt of this notice, give me a reference number, and tell me whether direct payment to the hospital can be arranged.

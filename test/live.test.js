@@ -1,12 +1,10 @@
-// Checks the deployed page at PAGE_URL (from .env) or LIVE_URL. Only runs with: npm run test:live
+// Checks the online page of the PROFILE in .env, of someone else (PROFILE=maria npm run test:live) or at LIVE_URL.
 // Note: each run adds a page_view line to the production log.
 const test = require('node:test');
 const assert = require('node:assert');
-const path = require('path');
-const { ROOT } = require('./helpers');
-const env = { ...require('../src/env').read(path.join(ROOT, '.env')), ...process.env };
-const BASE = process.env.LIVE && (env.LIVE_URL || env.PAGE_URL || '').replace(/\/$/, '');
-const skip = !BASE && 'run with npm run test:live and PAGE_URL in .env';
+const env = process.env.LIVE ? require('../src/profile').open().env : {};
+const BASE = process.env.LIVE && (process.env.LIVE_URL || env.PAGE_URL || '').replace(/\/$/, '');
+const skip = !BASE && 'run with npm run test:live, for a profile that has a PAGE_URL';
 
 test('live page is up and has the plan ID', { skip }, async () => {
   const r = await fetch(BASE + '/');

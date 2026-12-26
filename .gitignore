@@ -1,10 +1,18 @@
 .env
+# Your own list of pending things
+TODO.md
+# Real people's details, cards and QR codes. Only the example goes to GitHub.
+/profiles/*
+!/profiles/example/
 node_modules/
 logs/
 .DS_Store
 *.log
 .wrangler/
 wrangler.jsonc
+# Where older versions of the project put the card
+card/qr.svg
+card/qr.png
 card/card.html
 card/emergency-card-a4.pdf
 
@@ -29,3 +37,6 @@ nbproject/
 .#*
 \#*#
 Thumbs.db
+
+# Claude Code
+.claude/

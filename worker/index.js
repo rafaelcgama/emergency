@@ -1,10 +1,10 @@
 // Cloudflare Worker: same API as server.js. Static files (public/) are served by Cloudflare directly.
-// Personal details come from Worker secrets (uploaded from .env by scripts/deploy.js).
+// The code is the same for everyone: the person's details and texts come from Worker secrets, uploaded by
+// scripts/deploy-cloudflare.js.
 import geo from '../src/geo.js';
 import config from '../src/config.js';
 import render from '../src/page.js';
 import SAY from '../strings/say.json';
-import LOCAL from '../data/local-numbers.json';
 import PAGE from '../templates/page.html';
 
 const EVENTS = new Set(['call_tap', 'email_tap', 'copy_email', 'copy_addresses', 'country_change', 'typed_search', 'english']);
@@ -34,6 +34,7 @@ async function record(env, request, type, extra) {
     const last = await env.DB.prepare('SELECT hash FROM events ORDER BY id DESC LIMIT 1').first();
     const e = {
       t: new Date().toISOString(), type,
+      page: new URL(request.url).hostname,   // all pages share the log
       ip: request.headers.get('cf-connecting-ip') || '',
       ua: (request.headers.get('user-agent') || '').slice(0, 200),
       ...extra,
@@ -50,7 +51,8 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     if (p === '/' || p === '/index.html') {
-      return new Response(render.page(PAGE, config.fromEnv(env, LOCAL), SAY), {
+      const cfg = config.fromEnv(JSON.parse(env.DETAILS), JSON.parse(env.LOCAL_NUMBERS), env.EMAIL_TEXT);
+      return new Response(render.page(PAGE, cfg, SAY), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }
       });
     }

@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { ROOT } = require('./helpers');
 const { verify } = require('../src/log');
-const SAMPLE = require('../src/env').read(path.join(ROOT, '.env.example'));
+const SAMPLE = require('../src/env').read(path.join(ROOT, 'profiles/example/details.env'));
 
 const PORT = 3900 + Math.floor(Math.random() * 90);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -15,7 +15,7 @@ const LOG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'emergency-logs-'));
 let srv;
 
 test.before(async () => {
-  srv = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, ...SAMPLE, PORT: String(PORT), LOG_DIR }, stdio: 'ignore' });
+  srv = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, ...SAMPLE, PROFILE: '', PORT: String(PORT), LOG_DIR }, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(BASE + '/healthz')).ok) return; } catch {}
     await new Promise(r => setTimeout(r, 100));

@@ -89,9 +89,8 @@
     $$('.tr').forEach(function (el) { el.lang = c; el.dir = RTL.indexOf(c) !== -1 ? 'rtl' : 'ltr'; });
     locals();
     renderNote();
-    var sel = $('#country');
     fillCountries();   // names in the language on screen
-    sel.value = COUNTRY && sel.querySelector('option[value="' + COUNTRY + '"]') ? COUNTRY : '';
+    pick(COUNTRY && $('#country').querySelector('option[value="' + COUNTRY + '"]') ? COUNTRY : '');
     $('#btn-en').hidden = c === 'en';
     $('#langnote').hidden = c === 'en';
   }
@@ -146,7 +145,7 @@
     }
   }
   // the dropdown is short: the main country of each translated language (from the browser),
-  // the countries in data/local-numbers.json, and the visitor's own country if it is none of those
+  // the countries with a local number, and the visitor's own country if it is none of those
   function shortList() {
     var set = {};
     Object.keys(SAY).forEach(function (l) {
@@ -171,6 +170,13 @@
         o.value = k.c;
         sel.appendChild(o);
       });
+  }
+  // chooses in the list, and shows the choice in the small line (the list itself is invisible, see style.css)
+  function pick(value) {
+    var sel = $('#country');
+    sel.value = value;
+    var o = sel.options[sel.selectedIndex];
+    $('#picked').textContent = o ? o.textContent : '';
   }
   // typed country name -> code: English names first, then the names in every language of strings/say.json
   // and in the country's own language
@@ -233,11 +239,12 @@
     });
     buildCountries();
     fillCountries();
+    pick('');
     var sel = $('#country');
     sel.addEventListener('change', function () {
       $('#otherres').hidden = true;
       if (!sel.value) return;
-      if (sel.value === '__en') { note([]); show('en'); sel.value = '__en'; return; }
+      if (sel.value === '__en') { note([]); show('en'); pick('__en'); return; }
       COUNTRY = sel.value;
       var c = CL[COUNTRY] || 'en';
       note(SAY[c] ? [] : [{ key: 'notrans', language: c }], SAY[c] ? null : c);   // no translation: English and a Google Translate link
@@ -265,7 +272,8 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href^="tel:"],a[href^="mailto:"]') : null;
-    if (a) ev(a.href.indexOf('tel:') === 0 ? 'call_tap' : 'email_tap', a.getAttribute('href'));
+    // for an email, only the addresses: what is typed in it is not sent to the server
+    if (a) ev(a.href.indexOf('tel:') === 0 ? 'call_tap' : 'email_tap', a.getAttribute('href').split('?')[0]);
   });
   $('#country').addEventListener('change', function () { ev('country_change', this.value); });
   $('#btn-en').addEventListener('click', function () { ev('english'); });
@@ -273,8 +281,20 @@
   $('#copy').addEventListener('click', function () { ev('copy_email'); });
   $('#copyto').addEventListener('click', function () { ev('copy_addresses'); });
 
+  // ---- email to the insurer (data/insurer-email.txt): the text typed in each box goes where its ______ is ----
+  function message() {
+    var boxes = $$('#email textarea'), i = 0;
+    return CFG.email.body.replace(/_{3,}/g, function (blank) { return boxes[i++].value.trim() || blank; });
+  }
+  $('#email').addEventListener('input', function (e) {   // a box grows with its text
+    e.target.style.height = 'auto';
+    e.target.style.height = e.target.scrollHeight + 2 + 'px';
+  });
+  $('#send').addEventListener('click', function () {
+    this.href = this.href.split('&body=')[0] + '&body=' + encodeURIComponent(message().replace(/\n/g, '\r\n'));
+  });
+
   // ---- copy buttons ----
-  var m = $('#msg');
   function copy(btn, text, okKey) {
     var c = btn.parentNode.querySelector('.copied');
     function done(r) { c.textContent = tr(r ? okKey : 'copyfail'); }
@@ -284,7 +304,9 @@
     }
     try { navigator.clipboard.writeText(text).then(function () { done(true); }, fb); } catch (e) { fb(); }
   }
-  $('#copy').addEventListener('click', function () { copy(this, m.value, 'copiedmsg'); });
+  $('#copy').addEventListener('click', function () {
+    copy(this, 'Subject: ' + CFG.email.subject + '\n\n' + message(), 'copiedmsg');
+  });
   $('#copyto').addEventListener('click', function () {
     copy(this, (CFG.emails || []).join(', '), 'copiedto');
   });
